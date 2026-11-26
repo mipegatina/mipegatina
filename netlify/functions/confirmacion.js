@@ -203,6 +203,21 @@ function armarMail({ tipo, nombre, detalle, total }) {
       }),
     };
   }
+  if (tipo === 'duda') {
+    // Cuadro de consultas del sitio (ex MIPI): solo confirma que la duda llegó. Sin precios ni presupuesto.
+    return {
+      subject: 'Recibimos tu duda — Mi Pegatina®',
+      html: layout({
+        titulo: 'Recibimos tu duda',
+        eyebrow: 'DUDA RECIBIDA',
+        h1: `${hola} Recibimos tu duda`,
+        intro: 'Te respondemos por mail en menos de 24 h.',
+        bloque: '',
+        cuerpo: `<p style="margin:0 0 16px;padding:12px 14px;background:#f4f4f5;border-radius:6px;font-size:13px;color:#3f3f46;line-height:1.5;">Este mail es <strong>solo la confirmación</strong> de que recibimos tu consulta. No incluye precios ni presupuesto: los valores y las cantidades los ves en el cotizador de la web, y ahí mismo podés armar tu pedido.</p>` +
+          AVISO_AUTO.replace('margin:16px 0 0', 'margin:0') + `<p style="margin:12px 0 0;font-size:12px;color:#71717a;line-height:1.5;">Si no ves nuestra respuesta, revisá la carpeta de spam.</p>`,
+      }),
+    };
+  }
   return {
     subject: 'Recibimos tu consulta — Mi Pegatina®',
     html: layout({
@@ -218,7 +233,7 @@ function armarMail({ tipo, nombre, detalle, total }) {
 
 // Limpia lo que viene del navegador: nunca confiamos en nada.
 function limpiar(body) {
-  const tipo = body.tipo === 'pedido' ? 'pedido' : 'consulta';
+  const tipo = body.tipo === 'pedido' ? 'pedido' : (body.tipo === 'duda' ? 'duda' : 'consulta');
   const email = String(body.email || '').trim().toLowerCase().slice(0, 320);
   let nombre = String(body.nombre || '').trim().split(/\s+/)[0] || '';
   nombre = nombre.replace(/[<>&"'`\\]/g, '').slice(0, 40);
