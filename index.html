@@ -4543,772 +4543,93 @@ nav a.nav-cot,.mobile-menu a.mm-cot{font-weight:700!important;color:#0a0a0a!impo
 
 
 
-<button id="mp-chat-btn" onclick="mpcToggle()" aria-label="Chat">
+<button id="mp-chat-btn" onclick="mpcToggle()" aria-label="Escribinos tu duda">
   <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
-  <span id="mp-chat-badge">1</span>
 </button>
 
-<div id="mp-chat-panel">
+<div id="mp-chat-panel" role="dialog" aria-label="Escribinos tu duda">
   <div class="mpc-head">
     <div class="mpc-head-dot"></div>
     <div class="mpc-head-info">
       <div class="mpc-head-name">MI PEGATINA</div>
-      <div class="mpc-head-sub">MIPI · Asistente virtual</div>
+      <div class="mpc-head-sub">Escribinos tu duda · Te respondemos por mail</div>
     </div>
-    <button class="mpc-head-close" onclick="mpcToggle()">✕</button>
+    <button class="mpc-head-close" onclick="mpcToggle()" aria-label="Cerrar">✕</button>
   </div>
-  <div id="mpc-cart-summary" class="mpc-cart-summary collapsed" style="display:none;">
-    <div class="mpc-cart-summary-toggle" onclick="mpcToggleSummary()">
-      <span class="mpc-cart-summary-toggle-label"><span class="mpc-cart-summary-toggle-dot"></span>Tu cotización</span>
-      <span class="mpc-cart-summary-toggle-total" id="mpc-summary-total">$0</span>
-      <span class="mpc-cart-summary-toggle-arrow">▾</span>
-    </div>
-    <div class="mpc-cart-body" id="mpc-cart-body"></div>
+  <div id="mpc-duda-form" class="mpc-form" style="padding:16px 16px 6px;">
+    <p style="margin:0 0 4px;font-size:.84rem;line-height:1.5;color:#0a0a0a;">Dejanos tu duda y te respondemos por mail en menos de 24 h.</p>
+    <p style="margin:0 0 6px;font-size:.72rem;line-height:1.45;color:rgba(10,10,10,.55);">Este canal es solo para consultas: no cotiza ni recibe archivos. Los precios y el pedido los armás en el <a href="#cotizador" onclick="mpcToggle()" style="color:inherit;font-weight:700;">cotizador</a>.</p>
+    <input id="mpc-d-nombre" placeholder="Tu nombre" autocomplete="name" maxlength="80">
+    <input id="mpc-d-email" type="email" placeholder="Tu email" autocomplete="email" maxlength="160">
+    <textarea id="mpc-d-msg" placeholder="Escribí tu duda..." rows="4" maxlength="1500" style="border:1px solid var(--border2);border-radius:4px;padding:10px 12px;font-size:16px;font-family:var(--sans);outline:none;color:#0a0a0a;background:#fff;resize:vertical;width:100%;box-sizing:border-box;"></textarea>
+    <input type="text" id="mpc-d-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;padding:0;border:0;">
+    <button class="mpc-form-btn" id="mpc-d-btn" onclick="mpcEnviarDuda()">Enviar consulta</button>
+    <p id="mpc-d-err" style="margin:0;font-size:.74rem;line-height:1.4;color:#c0392b;display:none;"></p>
   </div>
-  <div class="mpc-msgs" id="mpc-msgs"></div>
-  <div class="mpc-opts" id="mpc-opts"></div>
-  <div class="mpc-input-row">
-    <input id="mpc-input" placeholder="Escribí tu consulta..." onkeydown="if(event.key==='Enter') mpcSend()">
-    <button id="mpc-send" onclick="mpcSend()">
-      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-    </button>
+  <div id="mpc-duda-ok" style="display:none;padding:22px 18px 20px;text-align:left;">
+    <div style="font-size:.95rem;font-weight:800;color:#0a0a0a;margin-bottom:8px;">Recibimos tu consulta</div>
+    <p id="mpc-d-okmsg" style="margin:0 0 10px;font-size:.84rem;line-height:1.5;color:#0a0a0a;"></p>
+    <p style="margin:0 0 14px;font-size:.74rem;line-height:1.45;color:rgba(10,10,10,.55);">Te mandamos un mail de confirmación. Si no lo ves, revisá la carpeta de spam.</p>
+    <button class="mpc-form-btn" style="width:100%;" onclick="mpcOtraDuda()">Enviar otra consulta</button>
   </div>
-  <div style="padding:0 14px 10px;background:#fafafa;font-size:.68rem;line-height:1.35;color:rgba(10,10,10,.5);text-align:center;font-family:var(--sans)">Por acá no podemos recibir archivos. Adjuntá tu diseño al hacer el pedido en el cotizador.</div>
 </div>
 
 <script>
 (function(){
-// ===== DATOS DEL COTIZADOR =====
-const MPC = {
-  get precios(){
-    // Lee dinámicamente desde las mismas variables del cotizador
-    // Usa las mismas funciones del cotizador: mismo dólar, mismo AJUSTE_LISTA y mismo redondeo
-    // Sueltos
-    const sueltos = {};
-    if(typeof M2_STICKER !== 'undefined'){
-      // Materiales y medidas salen de M2_STICKER: si se agrega uno nuevo (ej. suncatcher), MIPI lo toma solo
-      Object.keys(M2_STICKER).forEach(mat=>{
-        sueltos[mat] = {};
-        Object.keys(M2_STICKER[mat]).forEach(sz=>{
-          sueltos[mat][sz] = precioUnitarioPliego(mat, sz);
-        });
-      });
-    }
-    // Planchas
-    const planchas = {};
-    if(typeof M2_PLANCHA !== 'undefined'){
-      const DIMS={'10x7':[10,7],'10x15':[10,15],'15x21':[15,21]};
-      ['blancoPremium','transparentePremium','viniloEspecial'].forEach(mat=>{
-        planchas[mat] = {};
-        ['10x7','10x15','15x21'].forEach(sz=>{
-          const [w,h]=DIMS[sz]; const area=(w/100)*(h/100);
-          planchas[mat][sz] = precioUnitarioPlancha(mat, sz);
-        });
-      });
-    }
-    // Acrílicos
-    const acrilicos = {};
-    if(typeof materialesAcrilico !== 'undefined'){
-      ['llavero','iman','dije','posavaso','premio'].forEach(prod=>{
-        acrilicos[prod] = {};
-        const m = materialesAcrilico[prod]; if(!m) return;
-        Object.keys(m.sizes||{}).forEach(sz=>{
-          const sd = m.sizes[sz];
-          acrilicos[prod][sz] = precioUnitarioARS('acrilicos', null, prod, sz, 0).uA;
-        });
-      });
-    }
-    return { sueltos, planchas, acrilicos };
-  },
-  materiales: {
-    blancoPremium:'Vinilo Blanco Premium',
-    transparentePremium:'Vinilo Transparente Premium',
-    viniloEspecial:'Vinilo Especial / Holográfico',
-    suncatcher:'Suncatcher Adhesivo',
-  },
-  materialesEsp: ['Holográfico','Holográfico Gold','Glitter','Glitter Transparente'],
-};
-
-// ===== ESTADO =====
-let mpcState = { step:'inicio', producto:null, material:null, size:null, qty:null };
-  let mpcItems = [];
-let mpcOpen = false;
-let mpcBadgeShown = false;
-
-// ===== TOGGLE =====
-window.mpcToggle = function(){
-  mpcOpen = !mpcOpen;
-  document.getElementById('mp-chat-panel').classList.toggle('open', mpcOpen);
-  const badge = document.getElementById('mp-chat-badge');
-  if(mpcOpen){
-    badge.style.display='none'; mpcBadgeShown=true;
-    if(!mpcStarted){
-      mpcInit();
-    } else {
-      // Si no hay opciones visibles al reabrir, mostrar menú principal
-      const opts = document.getElementById('mpc-opts');
-      if(opts && opts.children.length === 0){
-        mpcTyping(()=>{
-          mpcMsg('¿En qué más te puedo ayudar?');
-          mpcNavStack = [];
-          mpcPush('Inicio', mpcInit);
-          mpcOpts([
-            {label:'Cotizar', action:()=>mpcMenuCotizar()},
-            {label:'Ir a las FAQ', action:()=>mpcIrFaq()},
-            {label:'Soy B2B', action:()=>mpcIrB2B()},
-            {label:'Otra consulta', action:()=>mpcContacto()},
-          ]);
-        }, 300);
-      }
-    }
-  }
-};
-
-// ===== NAVEGACIÓN =====
-  let mpcNavStack = []; // stack de {label, fn} para el botón volver
-
-  function mpcPush(label, fn){ mpcNavStack.push({label, fn}); }
-  function mpcBack(){
-    if(mpcNavStack.length < 2) return;
-    mpcNavStack.pop(); // sacar el actual
-    const prev = mpcNavStack[mpcNavStack.length - 1];
-    mpcNavStack.pop(); // sacar el anterior (se re-pushea al llamar la fn)
-    mpcMsg('← ' + prev.label, 'user');
-    mpcClearOpts();
-    setTimeout(()=> prev.fn(), 200);
-  }
-
-  function mpcShowBack(){ /* botón volver va en mpcOpts */ }
-
-// ===== MENSAJES =====
-let mpcStarted = false;
-function mpcMsg(text, type='bot'){
-  const msgs = document.getElementById('mpc-msgs');
-  const b = document.createElement('div');
-  b.className = 'mpc-bubble '+type;
-  b.innerHTML = text;
-  msgs.appendChild(b);
-  msgs.scrollTop = msgs.scrollHeight;
-}
-function mpcTyping(cb, delay=600){
-  const msgs = document.getElementById('mpc-msgs');
-  const t = document.createElement('div');
-  t.className = 'mpc-typing';
-  t.innerHTML = '<span></span><span></span><span></span>';
-  msgs.appendChild(t);
-  msgs.scrollTop = msgs.scrollHeight;
-  setTimeout(()=>{ t.remove(); cb(); }, delay);
-}
-function mpcOpts(opts){
-  const c = document.getElementById('mpc-opts');
-  c.innerHTML = '';
-  if(!opts || opts.length === 0) return;
-  // Botón volver si hay historial
-  if(mpcNavStack.length > 1){
-    const back = document.createElement('button');
-    back.className = 'mpc-opt';
-    back.style.cssText = 'color:rgba(10,10,10,.45);font-weight:400;border-style:dashed;';
-    back.textContent = '← Menú anterior';
-    back.onclick = ()=>{ mpcBack(); };
-    c.appendChild(back);
-  }
-  opts.forEach(o=>{
-    const b = document.createElement('button');
-    b.className = 'mpc-opt';
-    b.textContent = o.label;
-    b.onclick = ()=>{ mpcUserPick(o.label, o.action); };
-    c.appendChild(b);
-  });
-}
-function mpcClearOpts(){ document.getElementById('mpc-opts').innerHTML=''; }
-
-function mpcUserPick(label, action){
-  mpcMsg(label,'user');
-  mpcClearOpts();
-  setTimeout(()=>action(), 300);
-}
-
-// ===== CARRITO MIPI =====
-function mpcMostrarResumen(){
-  const sum = document.getElementById('mpc-cart-summary');
-  const body = document.getElementById('mpc-cart-body');
-  const totalEl = document.getElementById('mpc-summary-total');
-  if(!sum || !body) return;
-  if(mpcItems.length === 0){ sum.style.display='none'; return; }
-  sum.style.display = 'block';
-  const total = mpcItems.reduce((a,b)=>a+b.subtotal,0);
-  if(totalEl) totalEl.textContent = '$'+Math.round(total).toLocaleString('es-AR');
-  body.innerHTML = mpcItems.map(it=>
-    '<div class="mpc-cart-item"><span>'+it.desc+'</span><span class="mpc-cart-item-price">$'+Math.round(it.subtotal).toLocaleString('es-AR')+'</span></div>'
-  ).join('');
-  // Expandir para que el usuario vea el item recién agregado
-  sum.classList.remove('collapsed');
-}
-
-window.mpcToggleSummary = function(){
-  const sum = document.getElementById('mpc-cart-summary');
-  if(sum) sum.classList.toggle('collapsed');
-};
-
-function mpcAgregarItem(desc, uARS, qty, subtotal, cartItem){
-  mpcItems.push({ desc, uARS, qty, subtotal, cartItem });
-  mpcMostrarResumen();
-}
-
-function mpcAccionesCarrito(){
-  // Evitar duplicados
-  let actDiv = document.getElementById('mpc-cart-actions');
-  if(!actDiv){
-    actDiv = document.createElement('div');
-    actDiv.id = 'mpc-cart-actions';
-    actDiv.className = 'mpc-cart-actions';
-    const panel = document.getElementById('mp-chat-panel');
-    const inputRow = panel.querySelector('.mpc-input-row');
-    panel.insertBefore(actDiv, inputRow);
-  }
-  actDiv.innerHTML =
-    '<button class="mpc-cart-btn secondary" onclick="mpcAgregarMas()">＋ Agregar más productos</button>' +
-    '<button class="mpc-cart-btn primary" onclick="mpcConfirmarCarrito()">Confirmar cotización</button>';
-}
-
-function mpcAgregarMas(){
-  const act = document.getElementById('mpc-cart-actions');
-  if(act) act.remove();
-  document.getElementById('mpc-opts').innerHTML = '';
-  mpcReset();
-}
-window.mpcAgregarMas = mpcAgregarMas;
-  window.mpcBack = mpcBack;
-
-function mpcConfirmarCarrito(){
-  mpcItems.forEach(it=>{
-    if(typeof carrito !== 'undefined' && it.cartItem){
-      carrito.push(it.cartItem);
-    }
-  });
-  if(typeof renderCarrito === 'function') renderCarrito();
-  mpcToggle();
-  if(typeof toggleCarrito === 'function'){
-    const p = document.getElementById('cart-panel');
-    if(p && p.style.display !== 'block') toggleCarrito();
-  }
-  mpcItems = [];
-  const sum = document.getElementById('mpc-cart-summary');
-  if(sum){ sum.style.display='none'; sum.classList.add('collapsed'); }
-  const body = document.getElementById('mpc-cart-body');
-  if(body) body.innerHTML='';
-  const totalEl = document.getElementById('mpc-summary-total');
-  if(totalEl) totalEl.textContent='$0';
-  const act = document.getElementById('mpc-cart-actions');
-  if(act) act.remove();
-}
-window.mpcConfirmarCarrito = mpcConfirmarCarrito;
-
-// ===== FLUJO =====
-function mpcInit(){
-  mpcStarted = true;
-  mpcNavStack = [];
-  mpcPush('Inicio', mpcInit);
-  mpcTyping(()=>{
-    mpcMsg('👋 Hola, soy <strong>MIPI</strong>, el asistente virtual de Mi Pegatina. Te ayudo a elegir materiales, calcular cantidades, obtener cotizaciones y resolver dudas sobre producción gráfica.<br><br>¿Con qué te ayudo hoy?');
-    mpcOpts([
-      {label:'Cotizar', action:()=>mpcMenuCotizar()},
-      {label:'Ir a las FAQ', action:()=>mpcIrFaq()},
-      {label:'Soy B2B', action:()=>mpcIrB2B()},
-      {label:'Otra consulta', action:()=>mpcContacto()},
-    ]);
-  }, 700);
-}
-
-// ===== SUELTOS Y PLANCHAS =====
-function mpcStepMaterial(producto){
-  mpcState.producto = producto; mpcState.base = null;
-  mpcPush('Material', ()=>mpcStepMaterial(producto)); mpcShowBack();
-  mpcTyping(()=>{
-    mpcMsg('¿Qué material?');
-    mpcOpts([
-      {label:'Vinilo Blanco Premium', action:()=>mpcStepSize('blancoPremium')},
-      {label:'Vinilo Transparente', action:()=>mpcStepSize('transparentePremium')},
-      {label:'Vinilo Especial / Holográfico', action:()=>mpcStepBase()},
-      // Suncatcher: solo sticker suelto
-      ...(producto==='sueltos' ? [{label:'Suncatcher Adhesivo', action:()=>mpcStepSize('suncatcher')}] : []),
-    ]);
-  });
-}
-
-// Holográfico: con o sin base blanca (mismo precio). Se pregunta siempre para que el pedido llegue claro.
-function mpcBaseTxt(){ return (mpcState.material==='viniloEspecial' && mpcState.base) ? (mpcState.base==='sin' ? 'Sin base blanca' : 'Con base blanca') : ''; }
-function mpcStepBase(){
-  mpcPush('Base', ()=>mpcStepBase()); mpcShowBack();
-  mpcTyping(()=>{
-    mpcMsg('El <strong>holográfico</strong> se puede imprimir <strong>con o sin base blanca</strong> y cuesta lo mismo. ¿Cómo lo querés?<br><span style="color:rgba(10,10,10,.6);font-size:.78rem;">Con base blanca los colores salen fieles y el holo se ve en el borde. Sin base blanca el holo se ve a través del diseño y los blancos desaparecen.</span>');
-    mpcOpts([
-      {label:'Con base blanca', action:()=>{ mpcState.base='con'; mpcStepSize('viniloEspecial'); }},
-      {label:'Sin base blanca', action:()=>{ mpcState.base='sin'; mpcStepSize('viniloEspecial'); }},
-      {label:'Otro especial (glitter, gold)', action:()=>{ mpcState.base=null; mpcStepSize('viniloEspecial'); }},
-    ]);
-  });
-}
-function mpcStepSize(material){
-  mpcState.material = material;
-  mpcPush('Medida', ()=>mpcStepSize(material)); mpcShowBack();
-  const sizes = Object.keys(MPC.precios[mpcState.producto][material]);
-  const SIZE_LABEL_SUELTO = {
-    '5x5':'5 cm','6x6':'6 cm','8x8':'8 cm','9x9':'9 cm'
+  var open=false;
+  window.mpcToggle=function(){
+    open=!open;
+    document.getElementById('mp-chat-panel').classList.toggle('open',open);
+    if(open){ var n=document.getElementById('mpc-d-nombre'); if(n && n.offsetParent) setTimeout(function(){ try{n.focus();}catch(e){} },50); }
   };
-  const esSuelto = mpcState.producto === 'sueltos';
-  mpcTyping(()=>{
-    mpcMsg(esSuelto ? '¿Qué medida?<br><span style="font-size:.75rem;opacity:.65;">Aproximada, del lado más largo del sticker.</span>' : '¿Qué medida de plancha?');
-    mpcOpts(sizes.map(s=>({ label: esSuelto ? (SIZE_LABEL_SUELTO[s]||s+' cm') : s+' cm', action:()=>(esSuelto ? mpcStepCut(s) : mpcStepQty(s)) })));
-  });
-}
-
-const MPC_CORTE_LBL = {cuadrado:'Corte cuadrado redondeado', circular:'Corte circular', forma:'Corte siguiendo la forma'};
-function mpcCorteTxt(){ return (mpcState.producto==='sueltos' && mpcState.corte) ? MPC_CORTE_LBL[mpcState.corte] : ''; }
-function mpcStepCut(size){
-  mpcState.size = size;
-  mpcPush('Corte', ()=>mpcStepCut(size)); mpcShowBack();
-  mpcTyping(()=>{
-    mpcMsg('¿Qué tipo de corte?<br><span style="font-size:.75rem;opacity:.65;">El precio es el mismo en los tres.</span>');
-    mpcOpts((window.MP_CUTS||[]).map(c=>({ label:c.l, action:()=>{ mpcState.corte=c.k; mpcStepQty(size); } })));
-  });
-}
-
-function mpcStepQty(size){
-  mpcState.size = size;
-  mpcPush('Cantidad', ()=>mpcStepQty(size)); mpcShowBack();
-  const producto = mpcState.producto;
-  const prodKey = producto==='sueltos' ? 'suelto' : 'plancha';
-  const tr = tramoFor('stickers', prodKey, mpcState.material, size);
-  mpcTyping(()=>{
-    mpcMsg('¿Cuántas unidades?');
-    mpcOpts(qtysFor(tr).map(q=>{
-      const d = pctShow(q, tr, 'stickers', prodKey, mpcState.material, size);
-      const tag = d > 0 ? ' -'+d+'%' : '';
-      return { label: q.toLocaleString('es-AR')+' u'+tag, action:()=>mpcResultado(q) };
-    }));
-  });
-}
-
-function mpcResultado(qty){
-  mpcState.qty = qty;
-  const { producto, material, size } = mpcState;
-  const prodKey = producto==='sueltos' ? 'suelto' : 'plancha';
-  const tr = tramoFor('stickers', prodKey, material, size);
-
-  // Mismo precio y mismo redondeo que el cotizador
-  const pu = precioUnitarioARS('stickers', prodKey, material, size, qty);
-  const uARS = pu.uA;
-  const disc = pctShow(qty, tr, 'stickers', prodKey, material, size);
-  const total = uARS * qty;
-  const matLabel = MPC.materiales[material];
-  const emoji = producto==='sueltos' ? '🏷️' : '📋';
-  const discTxtSP = disc > 0 ? ` <span style="color:var(--green2);font-size:.75rem;">(-${disc}% OFF)</span>` : '';
-
-  mpcTyping(()=>{
-    mpcMsg(`${emoji} <strong>${matLabel}</strong>` + (mpcBaseTxt() ? ` · ${mpcBaseTxt()}` : '') + `<br>${size} cm · ${qty.toLocaleString('es-AR')} unidades` + (mpcCorteTxt() ? `<br>${mpcCorteTxt()}` : ''));
-    mpcTyping(()=>{
-      mpcMsg(`<strong style="font-size:1.05rem;">$${uARS.toLocaleString('es-AR')} / u</strong>${discTxtSP}<br><span style="color:rgba(10,10,10,.6);font-size:.78rem;">Total: $${Math.round(total).toLocaleString('es-AR')}</span>`);
-      mpcTyping(()=>{
-        mpcMsg('Agregué este item a tu cotización.');
-        // Armar cartItem compatible con el carrito real
-        const matLabel = MPC.materiales[material] || material;
-        const prodLabel = mpcState.producto === 'sueltos' ? 'Sticker suelto' : 'Plancha';
-        const cartItem = {
-          cat: 'stickers',
-          producto: mpcState.producto === 'sueltos' ? 'suelto' : 'plancha',
-          medida: size + ' cm' + (mpcCorteTxt() ? ' · ' + mpcCorteTxt() : ''),
-          corte: (mpcState.producto==='sueltos' ? mpcState.corte : undefined),
-          cantidad: qty.toLocaleString('es-AR'),
-          material: matLabel,
-          subOpcion: (mpcBaseTxt() ? 'Holográfico · ' + mpcBaseTxt() : undefined),
-          subtotal: '$' + Math.round(uARS * qty).toLocaleString('es-AR'),
-          total: '$' + Math.round(uARS * qty).toLocaleString('es-AR'),
-          unitario: '$' + uARS.toLocaleString('es-AR'),
-        };
-        mpcAgregarItem(prodLabel + ' ' + size + ' · ' + qty.toLocaleString('es-AR') + 'u', uARS, qty, uARS * qty, cartItem);
-        mpcAccionesCarrito();
-        mpcOpts([]);
-      }, 400);
-    }, 500);
-  });
-}
-
-// ===== ACRÍLICOS =====
-function mpcStepAcril(){
-  mpcState.producto = 'acrilicos';
-  mpcPush('Tipo acrílico', mpcStepAcril); mpcShowBack();
-  mpcTyping(()=>{
-    mpcMsg('¿Qué tipo de acrílico?');
-    mpcOpts([
-      {label:'Llavero (con cadena)', action:()=>mpcStepAcrilSize('llavero')},
-      {label:'Imán', action:()=>mpcStepAcrilSize('iman')},
-      {label:'Dije (sin accesorio)', action:()=>mpcStepAcrilSize('dije')},
-      {label:'Posavaso', action:()=>mpcStepAcrilSize('posavaso')},
-      {label:'Premio | QR', action:()=>mpcStepAcrilSize('premio')},
-    ]);
-  });
-}
-
-function mpcStepAcrilSize(prod){
-  mpcState.material = prod;
-  mpcPush('Medida', ()=>mpcStepAcrilSize(prod)); mpcShowBack();
-  const sizes = Object.keys(MPC.precios.acrilicos[prod]);
-  const SIZE_LABEL_AC = {'3x3':'3 cm','5x5':'5 cm','6x6':'6 cm','9.5x9.5':'9,5 × 9,5 cm','10x10':'10 × 10 cm · sin base','15x21':'15 × 21 cm · con base'};
-  mpcTyping(()=>{
-    mpcMsg(prod==='premio' ? '¿Qué medida?<br><span style="font-size:.75rem;opacity:.65;">10 mm de espesor · Acrílico macizo 100% virgen, pulido a máquina · 100% brilloso</span>' : prod==='posavaso' ? '¿Qué medida?<br><span style="font-size:.75rem;opacity:.65;">Espesor de 2 mm · sin base antideslizante</span>' : prod==='iman' ? '¿Qué medida? (lado más largo del diseño)<br><span style="font-size:.75rem;opacity:.65;">El imán cubre toda la superficie: el diseño se imprime con fondo blanco, de color o imagen completa (sin borde transparente).</span>' : '¿Qué medida? (lado más largo del diseño)<br><span style="font-size:.75rem;opacity:.65;">El acrílico queda con un perímetro transparente alrededor del diseño.</span>');
-    mpcOpts(sizes.map(s=>({ label: (SIZE_LABEL_AC[s]||s+' cm'), action:()=>mpcStepAcrilQty(s) })));
-  });
-}
-
-function mpcStepAcrilQty(size){
-  mpcState.size = size;
-  mpcPush('Cantidad', ()=>mpcStepAcrilQty(size)); mpcShowBack();
-  const tr = tramoFor('acrilicos', null, mpcState.material, size);
-  mpcTyping(()=>{
-    mpcMsg('¿Cuántas unidades?');
-    mpcOpts(qtysFor(tr).map(q=>{
-      const d = descFor(q, tr);
-      const tag = d > 0 ? ' -'+d+'%' : '';
-      return { label: q.toLocaleString('es-AR')+' u'+tag, action:()=>mpcResultadoAcril(q) };
-    }));
-  });
-}
-
-function mpcResultadoAcril(qty){
-  mpcState.qty = qty;
-  const { material, size } = mpcState;
-  const tr = tramoFor('acrilicos', null, material, size);
-
-  // Mismo precio y mismo redondeo que el cotizador
-  const pu = precioUnitarioARS('acrilicos', null, material, size, qty);
-  const uARS = pu.uA;
-  const br = { d: pu.dPct };
-  const total = uARS * qty;
-  const prodLabel = {llavero:'Llavero',iman:'Imán',dije:'Dije',posavaso:'Posavaso',premio:'Premio | QR'}[material];
-  const acrIcon = material==='premio' ? '🏆' : '💎';
-  const szLabel = acrilSizeLabel(size, material);
-  const descTxt = br.d > 0 ? ` <span style="color:var(--green2);font-size:.75rem;">(-${br.d}%)</span>` : '';
-
-  mpcTyping(()=>{
-    mpcMsg(`${acrIcon} <strong>${prodLabel}</strong><br>${szLabel} · ${qty.toLocaleString('es-AR')} unidades`);
-    mpcTyping(()=>{
-      mpcMsg(`<strong style="font-size:1.05rem;">$${uARS.toLocaleString('es-AR')} / u</strong>${descTxt}<br><span style="color:rgba(10,10,10,.6);font-size:.78rem;">Total: $${Math.round(total).toLocaleString('es-AR')}</span>`);
-      mpcTyping(()=>{
-        mpcMsg('Agregué este item a tu cotización.');
-        const prodLabel = {llavero:'Llavero',iman:'Imán',dije:'Dije',posavaso:'Posavaso',premio:'Premio | QR'}[material];
-        const descTxt2 = br.d > 0 ? ' (-'+br.d+'%)' : '';
-        const cartItem = {
-          cat: 'acrilicos',
-          materialKey: material, // para calcular diseños incluidos en el pedido (posavaso/premio)
-          producto: prodLabel,
-          medida: szLabel,
-          cantidad: qty.toLocaleString('es-AR'),
-          material: prodLabel,
-          subtotal: '$' + Math.round(uARS * qty).toLocaleString('es-AR'),
-          total: '$' + Math.round(uARS * qty).toLocaleString('es-AR'),
-          unitario: '$' + uARS.toLocaleString('es-AR') + descTxt2,
-        };
-        mpcAgregarItem(prodLabel + ' ' + szLabel + ' · ' + qty.toLocaleString('es-AR') + 'u', uARS, qty, uARS * qty, cartItem);
-        mpcAccionesCarrito();
-        mpcOpts([]);
-      }, 400);
-    }, 500);
-  });
-}
-
-// ===== UTILIDADES =====
-function mpcMayorista(){
-  const prod = mpcState.producto || '';
-  const mat  = mpcState.material  || '';
-  const sz   = mpcState.size      || '';
-  const qty  = mpcState.qty       || '';
-  const matLabel = MPC.materiales[mat] || mat;
-  const detalle = [prod, matLabel, mpcBaseTxt(), sz ? sz+' cm' : '', mpcCorteTxt(), qty ? qty+' u' : ''].filter(Boolean).join(' · ') || 'consulta sin detalle';
-
-  mpcTyping(()=>{
-    mpcMsg('Para esa cantidad tenemos <strong>precios especiales por volumen</strong>. Dejanos tus datos y te enviamos una propuesta.');
-    mpcClearOpts();
-    const msgs = document.getElementById('mpc-msgs');
-    const form = document.createElement('div');
-    form.className = 'mpc-form';
-    form.id = 'mpc-mayorista-form';
-    const inp1 = document.createElement('input');
-    inp1.id='mpc-f-nombre'; inp1.placeholder='Tu nombre'; inp1.autocomplete='name';
-    const inp2 = document.createElement('input');
-    inp2.id='mpc-f-email'; inp2.type='email'; inp2.placeholder='Tu email'; inp2.autocomplete='email';
-    const fbtn = document.createElement('button');
-    fbtn.className='mpc-form-btn'; fbtn.id='mpc-f-btn'; fbtn.textContent='Enviar consulta';
-    fbtn.dataset.detalle = detalle;
-    fbtn.onclick = function(){ mpcEnviarMayorista(fbtn.dataset.detalle); };
-    const backBtnM = document.createElement('button');
-    backBtnM.textContent = '← Menú anterior';
-    backBtnM.style.cssText = 'background:transparent;border:none;color:rgba(10,10,10,.4);font-size:.75rem;font-family:var(--sans);cursor:pointer;padding:4px 0;text-align:left;';
-    backBtnM.onclick = ()=>{ const f=document.getElementById('mpc-mayorista-form'); if(f) f.remove(); mpcMenu(); };
-    form.appendChild(inp1); form.appendChild(inp2); form.appendChild(fbtn); form.appendChild(backBtnM);
-    msgs.appendChild(form);
-    msgs.scrollTop = msgs.scrollHeight;
-  });
-}
-
-window.mpcEnviarMayorista = function(detalle){
-  const nombre = document.getElementById('mpc-f-nombre')?.value.trim();
-  const email  = document.getElementById('mpc-f-email')?.value.trim();
-  const btn    = document.getElementById('mpc-f-btn');
-  if(!nombre){ document.getElementById('mpc-f-nombre').focus(); return; }
-  if(!email || !email.includes('@')){ document.getElementById('mpc-f-email').focus(); return; }
-  if(btn){ btn.disabled=true; btn.textContent='Enviando…'; }
-  fetch('https://formspree.io/f/'+FORMSPREE_ID,{
-    method:'POST',
-    headers:{'Accept':'application/json','Content-Type':'application/json'},
-    body:JSON.stringify({
-      _subject:'Consulta mayorista de '+nombre+' — '+detalle,
-      _replyto: email,
-      nombre: nombre,
-      email: email,
-      pedido: 'Consulta mayorista: '+detalle,
-      comentarios: 'Enviado desde MIPI (chatbot)',
-      gclid: (window.mpGetGclid?mpGetGclid():''),
-      origen: (window.mpAdOrigin?mpAdOrigin():'')
-    })
-  }).then(r=>{
-    const form = document.getElementById('mpc-mayorista-form');
-    if(form) form.remove();
-    if(r.ok){ mpMailConfirm('consulta',nombre,email,'Consulta mayorista: '+detalle,'');
-      if(window.mpConv){ mpConv('consulta'); }
-      mpcMsg('✅ ¡Listo! Te contactamos a <strong>'+email+'</strong> con una propuesta en menos de 24 hs.');
-    } else {
-      mpcMsg('Hubo un error al enviar. Intentá de nuevo o usá el formulario de la web.');
-    }
-    mpcOpts([{label:'Cotizar otra cosa', action:()=>mpcReset()}]);
-  }).catch(()=>{
-    const form = document.getElementById('mpc-mayorista-form');
-    if(form) form.remove();
-    mpcMsg('Sin conexión. Usá el formulario de la web para contactarnos.');
-    mpcOpts([{label:'Ir a Contacto', action:()=>mpcWA()},{label:'Cotizar otra cosa', action:()=>mpcReset()}]);
-  });
-};
-
-function mpcMenuCotizar(){
-  mpcPush('Cotizar', mpcMenuCotizar);
-  mpcTyping(()=>{
-    mpcMsg('¿Qué producto querés cotizar?');
-    mpcOpts([
-      {label:'Stickers sueltos', action:()=>mpcStepMaterial('sueltos')},
-      {label:'Planchas de stickers', action:()=>mpcStepMaterial('planchas')},
-      {label:'Acrílicos (llavero/imán/dije/posavaso/premio)', action:()=>mpcStepAcril()},
-      {label:'Carteles acrílicos', action:()=>mpcCarteles()},
-    ]);
-  });
-}
-
-// ===== CARTELES: MIPI informa precio y características y deriva al cotizador ===
-function mpcCarteles(){
-  mpcPush('Carteles', mpcCarteles); mpcShowBack();
-  const P = (k,sz,q) => precioUnitarioARS('acrilicos', null, k, sz, q).uA.toLocaleString('es-AR');
-  mpcTyping(()=>{
-    mpcMsg(`🖼️ <strong>Carteles acrílicos a todo color</strong><br><span style="font-size:.78rem;opacity:.7;">Acrílico de 3, 6 o 10 mm · 20×30 o 30×40 cm · vertical u horizontal · con o sin fondo</span>`);
-    mpcTyping(()=>{
-      mpcMsg(`<strong style="font-size:1.05rem;">Desde $${P('cartel3','20x30',5)} c/u</strong><br><span style="font-size:.8rem;">Cartel de 3 mm · 20×30 cm · 5 unidades (−5%)<br>1 unidad: $${P('cartel3','20x30',1)}</span><br><span style="font-size:.75rem;opacity:.65;">Sujeción con cinta bifaz sin cargo, o con orificios, separadores y embellecedores.</span>`);
-      mpcTyping(()=>{
-        mpcMsg('Elegí espesor, medida y sujeción en el cotizador 👇');
-        mpcOpts([
-          {label:'Armar mi cartel →', action:()=>mpcIrCarteles()},
-          {label:'Cotizar otro producto', action:()=>mpcMenuCotizar()},
-        ]);
-      }, 400);
-    }, 500);
-  });
-}
-function mpcIrCarteles(){
-  mpcToggle();
-  const cot = document.getElementById('cotizador');
-  if(cot) cot.scrollIntoView({behavior:'smooth', block:'start'});
-  setTimeout(()=>{
-    if(typeof onCatSelect==='function') onCatSelect('carteles');
-    const b = document.querySelector('#prod-cards .opt-card');
-    if(b) b.click();
-    const s3 = document.getElementById('step3-block');
-    if(s3) setTimeout(()=>s3.scrollIntoView({behavior:'smooth', block:'center'}), 300);
-  }, 450);
-}
-
-function mpcIrFaq(){
-  mpcToggle();
-  document.getElementById('faq')?.scrollIntoView({behavior:'smooth'});
-}
-
-function mpcIrB2B(){
-  mpcToggle();
-  document.getElementById('b2b')?.scrollIntoView({behavior:'smooth'});
-}
-
-function mpcContacto(){
-  mpcTyping(()=>{
-    mpcMsg('Dejanos tus datos y te respondemos a la brevedad.');
-    mpcClearOpts();
-    const msgs = document.getElementById('mpc-msgs');
-    const form = document.createElement('div');
-    form.className = 'mpc-form';
-    form.id = 'mpc-contacto-form';
-    const inp1 = document.createElement('input');
-    inp1.id='mpc-c-nombre'; inp1.placeholder='Tu nombre'; inp1.autocomplete='name';
-    const inp2 = document.createElement('input');
-    inp2.id='mpc-c-email'; inp2.type='email'; inp2.placeholder='Tu email'; inp2.autocomplete='email';
-    const tx = document.createElement('textarea');
-    tx.id='mpc-c-msg'; tx.placeholder='¿En qué te podemos ayudar?'; tx.rows=3;
-    tx.style.cssText='border:1px solid var(--border2);border-radius:10px;padding:10px 12px;font-size:16px;font-family:var(--sans);outline:none;color:#0a0a0a;background:#f9f9f9;resize:vertical;width:100%;box-sizing:border-box;';
-    const fbtn = document.createElement('button');
-    fbtn.className='mpc-form-btn'; fbtn.textContent='Enviar mensaje';
-    fbtn.onclick = function(){ mpcEnviarContacto(); };
-    const backBtn = document.createElement('button');
-    backBtn.textContent = '← Menú anterior';
-    backBtn.style.cssText = 'background:transparent;border:none;color:rgba(10,10,10,.4);font-size:.75rem;font-family:var(--sans);cursor:pointer;padding:4px 0;text-align:left;';
-    backBtn.onclick = ()=>{ const f=document.getElementById('mpc-contacto-form'); if(f) f.remove(); mpcBack(); };
-    form.appendChild(inp1); form.appendChild(inp2); form.appendChild(tx); form.appendChild(fbtn); form.appendChild(backBtn);
-    msgs.appendChild(form);
-    msgs.scrollTop = msgs.scrollHeight;
-  });
-}
-
-window.mpcEnviarContacto = function(){
-  const nombre = (document.getElementById('mpc-c-nombre')?.value||'').trim();
-  const email  = (document.getElementById('mpc-c-email')?.value||'').trim();
-  const msg    = (document.getElementById('mpc-c-msg')?.value||'').trim();
-  if(!nombre){ document.getElementById('mpc-c-nombre').focus(); return; }
-  if(!email||!email.includes('@')){ document.getElementById('mpc-c-email').focus(); return; }
-  const fbtn = document.querySelector('#mpc-contacto-form .mpc-form-btn');
-  if(fbtn){ fbtn.disabled=true; fbtn.textContent='Enviando…'; }
-  fetch('https://formspree.io/f/'+FORMSPREE_ID,{
-    method:'POST',
-    headers:{'Accept':'application/json','Content-Type':'application/json'},
-    body:JSON.stringify({
-      _subject:'Consulta general de '+nombre+' (desde MIPI)',
-      _replyto: email,
-      nombre: nombre,
-      email: email,
-      pedido: msg || 'Sin mensaje',
-      comentarios: 'Enviado desde MIPI — consulta general',
-      gclid: (window.mpGetGclid?mpGetGclid():''),
-      origen: (window.mpAdOrigin?mpAdOrigin():'')
-    })
-  }).then(r=>{
-    const form = document.getElementById('mpc-contacto-form');
-    if(form) form.remove();
-    if(r.ok){ mpMailConfirm('consulta',nombre,email,msg,'');
-      if(window.mpConv){ mpConv('consulta'); }
-      mpcMsg('✅ ¡Mensaje recibido! Te respondemos a <strong>'+email+'</strong> a la brevedad.');
-    } else {
-      mpcMsg('Error al enviar. Intentá de nuevo.');
-    }
-    mpcOpts([{label:'Cotizar algo', action:()=>mpcReset()}]);
-  }).catch(()=>{
-    mpcMsg('Sin conexión. Usá el formulario de la web.');
-    mpcOpts([{label:'Ir a Contacto', action:()=>mpcWA()}]);
-  });
-};
-
-function mpcWA(){
-  mpcContacto();
-}
-
-function mpcIrCotizador(){
-  document.getElementById('cotizador')?.scrollIntoView({behavior:'smooth'});
-  mpcToggle();
-}
-
-function mpcReset(){
-  mpcState = { step:'inicio', producto:null, material:null, size:null, qty:null };
-  mpcNavStack = []; mpcShowBack();
-  mpcTyping(()=>{
-    mpcMsg('¿Con qué más te ayudo?');
-    mpcOpts([
-      {label:'Cotizar', action:()=>mpcMenuCotizar()},
-      {label:'Ir a las FAQ', action:()=>mpcIrFaq()},
-      {label:'Soy B2B', action:()=>mpcIrB2B()},
-      {label:'Otra consulta', action:()=>mpcContacto()},
-    ]);
-  });
-}
-
-// ===== INPUT LIBRE =====
-window.mpcSend = function(){
-  const input = document.getElementById('mpc-input');
-  const text = input.value.trim();
-  if(!text) return;
-  input.value = '';
-  mpcMsg(text, 'user');
-
-  // Respuesta inteligente
-  const txt = text.toLowerCase();
-  mpcTyping(()=>{
-    // Detectar producto
-    const esSuelto = txt.includes('sticker')||txt.includes('suelto')||txt.includes('individual')||txt.includes('suncatcher')||txt.includes('sun catcher');
-    const esPlancha = txt.includes('plancha')||txt.includes('kiss')||txt.includes('hoja');
-    const esCartel = txt.includes('cartel')||txt.includes('letrero')||txt.includes('señalética')||txt.includes('senaletica');
-    const esAcril = txt.includes('acr')||txt.includes('llavero')||txt.includes('imán')||txt.includes('iman')||txt.includes('dije')||txt.includes('posavaso');
-    const esPrecio = txt.includes('precio')||txt.includes('costo')||txt.includes('cuanto')||txt.includes('cuánto')||txt.includes('vale')||txt.includes('cobran')||txt.includes('cotiz');
-    const esEnvio = txt.includes('envio')||txt.includes('envío')||txt.includes('manda')||txt.includes('despach')||txt.includes('andreani')||txt.includes('correo');
-    const esTiempo = txt.includes('tiempo')||txt.includes('demora')||txt.includes('plazo')||txt.includes('cuand')||txt.includes('días')||txt.includes('dias')||txt.includes('entrega');
-    const esHola = txt.match(/^(hola|hi|buenas|buen|hey|saludos)/);
-    const esMaterial = txt.includes('vinilo')||txt.includes('holográfico')||txt.includes('hologr')||txt.includes('transparente')||txt.includes('blanco')||txt.includes('glitter')||txt.includes('especial')||txt.includes('suncatcher')||txt.includes('sun catcher');
-
-    if(esHola){
-      mpcMsg('¡Hola! ¿En qué te puedo ayudar hoy?');
-      mpcOpts([
-        {label:'Cotizar stickers', action:()=>mpcStepMaterial('sueltos')},
-        {label:'Cotizar planchas', action:()=>mpcStepMaterial('planchas')},
-        {label:'Cotizar acrílicos', action:()=>mpcStepAcril()},
-        {label:'Cotizar carteles', action:()=>mpcCarteles()},
-        {label:'Otra consulta', action:()=>mpcContacto()},
-      ]);
-    } else if(esCartel){
-      mpcMsg('Te cuento sobre los carteles acrílicos.');
-      mpcCarteles();
-    } else if(esSuelto || (esPrecio && !esPlancha && !esAcril)){
-      mpcMsg('Te cotizo stickers sueltos ahora. ¿Qué material necesitás?');
-      mpcStepMaterial('sueltos');
-    } else if(esPlancha){
-      mpcMsg('Te cotizo planchas ahora. ¿Qué material necesitás?');
-      mpcStepMaterial('planchas');
-    } else if(esAcril){
-      mpcMsg('Te cotizo acrílicos ahora. ¿Qué tipo?');
-      mpcStepAcril();
-    } else if(esMaterial){
-      mpcMsg('¿Es para stickers sueltos o planchas?');
-      mpcOpts([
-        {label:'Stickers sueltos', action:()=>mpcStepMaterial('sueltos')},
-        {label:'Planchas', action:()=>mpcStepMaterial('planchas')},
-      ]);
-    } else if(esEnvio){
-      mpcMsg('Hacemos envíos a todo el país por <strong>Andreani</strong> y <strong>CABA Express</strong> para CABA. El costo se calcula al confirmar el pedido.');
-      mpcOpts([{label:'Cotizar un producto', action:()=>mpcReset()},{label:'Ir a Contacto', action:()=>mpcWA()}]);
-    } else if(esTiempo){
-      mpcMsg('El tiempo de producción es de <strong>3 a 5 días hábiles</strong>. También tenemos opción <strong>Express</strong> para entregas más rápidas.');
-      mpcOpts([{label:'Cotizar', action:()=>mpcReset()},{label:'Ir a Contacto', action:()=>mpcWA()}]);
-    } else {
-      mpcMsg('No estoy seguro de entender tu consulta. ¿Qué querés hacer?');
-      mpcOpts([
-        {label:'Cotizar stickers', action:()=>mpcStepMaterial('sueltos')},
-        {label:'Cotizar planchas', action:()=>mpcStepMaterial('planchas')},
-        {label:'Cotizar acrílicos', action:()=>mpcStepAcril()},
-        {label:'Cotizar carteles', action:()=>mpcCarteles()},
-        {label:'Hablar con alguien', action:()=>mpcContacto()},
-      ]);
-    }
-  });
-};
-
-// Badge de bienvenida a los 3 segundos
-setTimeout(()=>{
-  if(!mpcBadgeShown && !mpcOpen){
-    document.getElementById('mp-chat-badge').style.display='flex';
-  }
-}, 3000);
-
+  function err(t){ var e=document.getElementById('mpc-d-err'); e.textContent=t||''; e.style.display=t?'block':'none'; }
+  window.mpcOtraDuda=function(){
+    document.getElementById('mpc-d-msg').value='';
+    document.getElementById('mpc-duda-ok').style.display='none';
+    document.getElementById('mpc-duda-form').style.display='flex';
+    var b=document.getElementById('mpc-d-btn'); b.disabled=false; b.textContent='Enviar consulta'; err('');
+  };
+  window.mpcEnviarDuda=function(){
+    var nombre=(document.getElementById('mpc-d-nombre').value||'').trim();
+    var email=(document.getElementById('mpc-d-email').value||'').trim();
+    var msg=(document.getElementById('mpc-d-msg').value||'').trim();
+    if(document.getElementById('mpc-d-hp').value) return; /* campo trampa para bots */
+    err('');
+    if(!nombre){ document.getElementById('mpc-d-nombre').focus(); err('Escribí tu nombre.'); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ document.getElementById('mpc-d-email').focus(); err('Ingresá un email válido.'); return; }
+    if(msg.length<5){ document.getElementById('mpc-d-msg').focus(); err('Contanos tu duda.'); return; }
+    var btn=document.getElementById('mpc-d-btn'); btn.disabled=true; btn.textContent='Enviando…';
+    fetch('https://formspree.io/f/'+FORMSPREE_ID,{
+      method:'POST',
+      headers:{'Accept':'application/json','Content-Type':'application/json'},
+      body:JSON.stringify({
+        _subject:'Duda de '+nombre+' (desde la web)',
+        _replyto:email,
+        tipo:'Duda',
+        nombre:nombre,
+        email:email,
+        pedido:msg,
+        comentarios:'Enviado desde el cuadro de consultas de la web (solo dudas)',
+        gclid:(window.mpGetGclid?mpGetGclid():''),
+        origen:(window.mpAdOrigin?mpAdOrigin():'')
+      })
+    }).then(function(r){
+      if(r.ok){
+        mpMailConfirm('duda',nombre,email,'','');
+        if(window.mpConv){ mpConv('consulta'); }
+        document.getElementById('mpc-d-okmsg').textContent='Te respondemos a '+email+' en menos de 24 h.';
+        document.getElementById('mpc-duda-form').style.display='none';
+        document.getElementById('mpc-duda-ok').style.display='block';
+      } else {
+        btn.disabled=false; btn.textContent='Enviar consulta'; err('No pudimos enviarla. Probá de nuevo en un rato.');
+      }
+    }).catch(function(){
+      btn.disabled=false; btn.textContent='Enviar consulta'; err('Sin conexión. Probá de nuevo en un rato.');
+    });
+  };
 })();
 </script>
-<!-- ===== FIN CHATBOT ===== -->
+<!-- ===== FIN CONSULTAS ===== -->
 <script>
 /* ===== Muestra del material con el logo (resultado del cotizador, solo stickers) ===== */
 (function(){
