@@ -254,6 +254,7 @@ premio:{
 '10x10':{qtys:[1,5,10,25,50],desc:[[5,5],[10,10],[25,15]],top:50},
 '15x21':{qtys:[1,5,10,25,50],desc:[[5,5],[10,10],[25,15]],top:50}},
 posavaso:{'9.5x9.5':{qtys:[12,36,60,84],desc:[[36,5],[60,10],[84,15]]}},
+hojaA3:{'A3':{qtys:[1,5,10],desc:[[10,10]]}},
 carteles:{'20x30':{qtys:[1,5],desc:[[5,5]]},'30x40':{qtys:[1,5],desc:[[5,5]]}},
 rollup:{'unico':{qtys:[1,5,10],desc:[[5,5],[10,10]]}}, tensor:{'unico':{qtys:[1,5,10],desc:[[5,5],[10,10]]}}, libreta:{'unico':{qtys:[20,50,100,200],desc:[[100,5],[200,10]]}}, lapicera:{'unico':{qtys:[120,240,600,1200],desc:[[600,5],[1200,10]]}}
 };
@@ -273,7 +274,7 @@ posavaso:{12:2,36:4,60:6,84:8}
 function disenosDe(tabId,st,q){
  let m=null;
  if(tabId==='sueltos') m=DISENOS.suelto[st.s]; else if(tabId==='planchas') m=DISENOS.plancha[st.s];
- else if(tabId==='acrilicos') m=(st.m==='posavaso')?DISENOS.posavaso:(st.m==='premio'?null:DISENOS.acril);
+ else if(tabId==='acrilicos') m=(st.m==='posavaso')?DISENOS.posavaso:((st.m==='premio'||st.m==='hojaA3')?null:DISENOS.acril);
  if(!m) return null; let v=null; Object.keys(m).map(Number).sort((a,b)=>a-b).forEach(k=>{ if(q>=k) v=m[k]; }); return v;
 }
 // ---- ACRÍLICOS / MERCH ----
@@ -282,7 +283,8 @@ llavero:{label:'Llavero',sub:'Incluye cadena metálica reforzada',base:389.34,fi
 iman:{label:'Imán',sub:'Imán en toda la superficie',base:389.34,fijo:0.118965,sizes:{'5x5':{area:.0025},'6x6':{area:.0036}}},
 dije:{label:'Dije',sub:'Sin accesorio, solo acrílico',base:389.34,fijo:0,sizes:{'3x3':{area:.00108,base:545.076},'5x5':{area:.0025},'6x6':{area:.0036}}},
 posavaso:{label:'Posavaso',sub:'Espesor 2 mm · sin base antideslizante',base:0,fijo:0,sizes:{'9.5x9.5':{area:.009025,usd:2.044035}}},
-premio:{label:'Premio | QR',sub:'Acrílico macizo 10 mm · 10×10 sin base, 15×21 con base acrílica',base:0,fijo:0,sizes:{'10x10':{area:.01,usd:23.126796},'15x21':{area:.0315,usd:58.401}}}
+premio:{label:'Premio | QR',sub:'Acrílico macizo 10 mm · 10×10 sin base, 15×21 con base acrílica',base:0,fijo:0,sizes:{'10x10':{area:.01,usd:23.126796},'15x21':{area:.0315,usd:58.401}}},
+hojaA3:{label:'Hoja A3 impresa y cortada láser',sub:'Archivo .ai obligatorio (capas de corte, print y blanco) · corte mínimo 3 cm',base:0,fijo:0,sizes:{'A3':{area:.1247,usd:35.429}}}
 };
 // ---- CARTELES ACRÍLICOS (Oct 2026): USD/m² en 3 mm, solo 3 mm; kit de sujeción aparte (no lleva descuento) ----
 const CARTEL_USD_M2_3MM = 335.265, CARTEL_KIT_USD = 11.8965;   // USD/m² en 3 mm (= 310 + ajustes de hoy); kit aparte, sin descuento
@@ -341,7 +343,7 @@ const TABS = [
   const uU=((sd.usd!=null)?sd.usd*(1-dd):p.base*(1-dd)*sd.area+p.fijo)*aj;
   return round5up(uU*rate);
  },
- note:(m,s)=>(s==='3x3'?'Los de 3 cm llevan un recargo propio (+40% sobre el acrílico). La cadena del llavero no lo lleva.':'')},
+ note:(m,s)=>m==='hojaA3'?'Hoja A3 impresa y cortada láser. Enviar en .ai con capas de corte, print y blanco, sin excepción. 1 cm de margen perimetral y 3 mm entre cortes. Corte mínimo 3 cm. 10% de descuento desde 10 hojas.':(s==='3x3'?'Los de 3 cm llevan un recargo propio (+40% sobre el acrílico). La cadena del llavero no lo lleva.':'')},
 {id:'carteles',label:'Carteles acrílicos',short:'Carteles',unitWord:'cartel',
  matLabel:'Producto',
  mats:()=>Object.keys(CARTEL).map(k=>({v:k,l:CARTEL[k].label,s:CARTEL[k].sub})),
