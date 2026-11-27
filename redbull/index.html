@@ -603,13 +603,9 @@ const BNA_VENDEDOR = 1560;   // BNA vendedor al 30/10/2026
 const MARGEN_DOLAR = 0.045;  // +4,5% sobre BNA
 const COT = Math.round(BNA_VENDEDOR * (1 + MARGEN_DOLAR) / 5) * 5; // = 1630
 // ===== AJUSTE DE LISTA (USD) =====
-// Aumentos por inflación en pesos, sin tocar el dólar. Multiplica TODOS los valores en USD.
-// Acumulativo: Sep 2026 +3% = 1.03. Si el próximo es +2% → 1.03 * 1.02
-const AJUSTE_LISTA = 1.03;
-// +5% extra solo para acrílicos (en este portal: llaveros e imanes). Va encima de AJUSTE_LISTA.
-const AJUSTE_ACRILICO = 1.05;
-// Nov 2026: base del acrílico de llaveros e imanes +20% (solo el m², no el accesorio fijo)
-const AJUSTE_BASE_ACRIL = 1.20;
+// Desde el 30/11/2026 los USD YA INCLUYEN todos los aumentos anteriores: son el precio base.
+// Próximo aumento por inflación en pesos: poner acá el factor (1.02 = +2%) y se aplica a TODOS los valores.
+const AJUSTE_LISTA = 1;
 // Recargo del portal Red Bull sobre el precio de lista, + IVA
 const RECARGO = 0.20, IVA = 0.21;
 // Redondea a centavos antes de subir a múltiplo de 5: evita que 160.00000000000003 salte a 165
@@ -625,13 +621,13 @@ const MAT_COL = {
 // USD/m² por material y medida (lista oficial; el ajuste de lista se aplica con AJUSTE_LISTA)
 // Sep 2026 (comparativa competencia): 8-9 cm y planchas +7% en los 3 materiales; Especial 5-6 cm +5%
 const M2_STICKER = {
-  blancoPremium: { "5x5":40, "6x6":40, "8x8":32.1, "9x9":32.1 },
-  transparente:  { "5x5":44, "6x6":44, "8x8":35.31, "9x9":35.31 },
-  especial:      { "5x5":57.75, "6x6":57.75, "8x8":53.5, "9x9":53.5 }
+  blancoPremium: { "5x5":41.2, "6x6":41.2, "8x8":33.063, "9x9":33.063 },
+  transparente:  { "5x5":45.32, "6x6":45.32, "8x8":36.3693, "9x9":36.3693 },
+  especial:      { "5x5":59.4825, "6x6":59.4825, "8x8":55.105, "9x9":55.105 }
 };
 const M2_PLANCHA = {
-  "10x15": { blancoPremium:32.1, transparente:35.31, especial:53.5 },
-  "15x21": { blancoPremium:32.1, transparente:35.31, especial:53.5 }
+  "10x15": { blancoPremium:33.063, transparente:36.3693, especial:55.105 },
+  "15x21": { blancoPremium:33.063, transparente:36.3693, especial:55.105 }
 };
 const AREA_STICKER = { "5x5":0.0025, "6x6":0.0036, "8x8":0.0064, "9x9":0.0081 };
 const AREA_PLANCHA = { "10x15":0.015, "15x21":0.0315 };
@@ -695,25 +691,25 @@ const PRODUCTOS = {
   llaveros: {
     label: "Llaveros",
     packsPorMedida: { "5x5":TR.acril.qtys, "6x6":TR.acril.qtys },
-    materiales: { "Acrílico impreso": 300 },
-    fijo: 0.143,
+    materiales: { "Acrílico impreso": 389.34 },
+    fijo: 0.1546545,
     sizes: { "5x5":0.0025, "6x6":0.0036 },
     unit(mat, sz, qty){
       const disc = descReal(TR.acril, qty) * 100;
-      const uU = 300 * AJUSTE_BASE_ACRIL * (1-disc/100) * this.sizes[sz] + this.fijo;
-      return round5up(uU * AJUSTE_LISTA * AJUSTE_ACRILICO * COT);
+      const uU = 389.34 * (1-disc/100) * this.sizes[sz] + this.fijo;
+      return round5up(uU * AJUSTE_LISTA * COT);
     }
   },
   imanes: {
     label: "Imanes",
     packsPorMedida: { "5x5":TR.acril.qtys, "6x6":TR.acril.qtys },
-    materiales: { "Acrílico impreso": 300 },
-    fijo: 0.11,
+    materiales: { "Acrílico impreso": 389.34 },
+    fijo: 0.118965,
     sizes: { "5x5":0.0025, "6x6":0.0036 },
     unit(mat, sz, qty){
       const disc = descReal(TR.acril, qty) * 100;
-      const uU = 300 * AJUSTE_BASE_ACRIL * (1-disc/100) * this.sizes[sz] + this.fijo;
-      return round5up(uU * AJUSTE_LISTA * AJUSTE_ACRILICO * COT);
+      const uU = 389.34 * (1-disc/100) * this.sizes[sz] + this.fijo;
+      return round5up(uU * AJUSTE_LISTA * COT);
     }
   }
 };
