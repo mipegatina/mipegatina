@@ -165,11 +165,9 @@ td.q{font-weight:800}
 var BNA_VENDEDOR = 1560;     // BNA vendedor al 30/10/2026
 var MARGEN_DOLAR = 0.045;    // +4,5%
 var COT = Math.round(BNA_VENDEDOR * (1 + MARGEN_DOLAR) / 5) * 5;
-var AJUSTE_LISTA = 1.03;     // Sep 2026 +3%
-var AJUSTE_ACRILICO = 1.05;  // Sep 2026 +5% solo acrílicos
-var AJUSTE_3CM = 1.4;        // Oct 2026: acrílicos de 3 cm +40% (la cadena del llavero queda fija)
-var AJUSTE_BASE_ACRIL = 1.20;  // Nov 2026: base del acrílico de llavero, imán y dije +20% (solo el m²)
-var AJUSTE_POSAVASO_PREMIO = 1.08; // Nov 2026: posavaso y Premio | QR +8%
+// Desde el 30/11/2026 los USD YA INCLUYEN todos los aumentos anteriores: son el precio base.
+// Próximo aumento por inflación en pesos: poner acá el factor (1.02 = +2%) y se aplica a TODOS los valores.
+var AJUSTE_LISTA = 1;
 var RECARGO_SUNCATCHER = 1.15;
 var MAIL = 'mail@mipegatina.club';
 
@@ -179,11 +177,11 @@ var money = function(n){ return '$' + Math.round(n).toLocaleString('es-AR'); };
 
 /* ---------- datos: stickers sueltos ---------- */
 var M2_STICKER = {
-  blancoPremium: { '5x5':40, '6x6':40, '8x8':32.1, '9x9':32.1 },
-  transparente:  { '5x5':44, '6x6':44, '8x8':35.31, '9x9':35.31 },
-  especial:      { '5x5':57.75, '6x6':57.75, '8x8':53.5, '9x9':53.5 }
+  blancoPremium: { '5x5':41.2, '6x6':41.2, '8x8':33.063, '9x9':33.063 },
+  transparente:  { '5x5':45.32, '6x6':45.32, '8x8':36.3693, '9x9':36.3693 },
+  especial:      { '5x5':59.4825, '6x6':59.4825, '8x8':55.105, '9x9':55.105 }
 };
-M2_STICKER.suncatcher = { '8x8': 53.5*RECARGO_SUNCATCHER, '9x9': 53.5*RECARGO_SUNCATCHER };
+M2_STICKER.suncatcher = { '8x8': 55.105*RECARGO_SUNCATCHER, '9x9': 55.105*RECARGO_SUNCATCHER };
 var QTY_SUELTO = {'5x5':[100,200,400,800,1500,3000],'6x6':[100,200,400,800,1500,3000],'8x8':[50,100,200,400,750,1500],'9x9':[50,100,200,400,750,1500]};
 var DESC_SUELTO = {'5x5':[[400,5],[800,10],[1500,15]],'6x6':[[400,5],[800,10],[1500,15]],'8x8':[[200,5],[400,10],[750,15]],'9x9':[[200,5],[400,10],[750,15]]};
 var TOP_SUELTO = {'5x5':3000,'6x6':3000,'8x8':1500,'9x9':1500};
@@ -201,9 +199,9 @@ var COL_VINILO = {
 
 /* ---------- datos: planchas ---------- */
 var M2_PLANCHA = {
-  '10x7':  { blancoPremium:32.1*1.10, transparente:35.31*1.10, especial:53.5*1.10 },
-  '10x15': { blancoPremium:32.1, transparente:35.31, especial:53.5 },
-  '15x21': { blancoPremium:32.1, transparente:35.31, especial:53.5 }
+  '10x7':  { blancoPremium:33.063*1.10, transparente:36.3693*1.10, especial:55.105*1.10 },
+  '10x15': { blancoPremium:33.063, transparente:36.3693, especial:55.105 },
+  '15x21': { blancoPremium:33.063, transparente:36.3693, especial:55.105 }
 };
 var DIM_PL = { '10x7':[10,7], '10x15':[10,15], '15x21':[15,21] };
 var QTY_PLANCHA = {'10x7':[200,500,1000,2000],'10x15':[50,100,250,500,1000],'15x21':[30,60,150,300,600]};
@@ -218,17 +216,17 @@ var BR56 = [{q:30,d:0},{q:60,d:5},{q:100,d:10},{q:150,d:15},{q:250,d:20},{q:400,
 var BRPOS = [{q:12,d:0},{q:36,d:5},{q:60,d:10},{q:84,d:15}];
 var BRPRE = [{q:1,d:0},{q:5,d:5},{q:10,d:10},{q:25,d:15},{q:50,d:20}];
 var AC = {
-  llavero:  { label:'Llavero', sub:'con cadena metálica', base:300, fijo:.143, area:{'3x3':.00108,'5x5':.0025,'6x6':.0036} },
-  iman:     { label:'Imán', sub:'en toda la superficie', base:300, fijo:.11, area:{'5x5':.0025,'6x6':.0036} },
-  dije:     { label:'Dije', sub:'sin accesorio', base:300, fijo:0, area:{'3x3':.00108,'5x5':.0025,'6x6':.0036} },
-  posavaso: { label:'Posavaso', sub:'', fixedUSD:{'9.5x9.5':1.75} },
-  premio:   { label:'Premio | QR', sub:'', fixedUSD:{'10x10':19.8,'15x21':50} }
+  llavero:  { label:'Llavero', sub:'con cadena metálica', base:389.34, base3:545.076, fijo:.1546545, area:{'3x3':.00108,'5x5':.0025,'6x6':.0036} },
+  iman:     { label:'Imán', sub:'en toda la superficie', base:389.34, fijo:.118965, area:{'5x5':.0025,'6x6':.0036} },
+  dije:     { label:'Dije', sub:'sin accesorio', base:389.34, base3:545.076, fijo:0, area:{'3x3':.00108,'5x5':.0025,'6x6':.0036} },
+  posavaso: { label:'Posavaso', sub:'', fixedUSD:{'9.5x9.5':2.044035} },
+  premio:   { label:'Premio | QR', sub:'', fixedUSD:{'10x10':23.126796,'15x21':58.401} }
 };
 function unitAc(prod, sz, d){
-  var p = AC[prod], aj = AJUSTE_LISTA * AJUSTE_ACRILICO, f = d/100;
-  if(p.fixedUSD) return r5(p.fixedUSD[sz] * (1-f) * aj * AJUSTE_POSAVASO_PREMIO * COT);
-  var base = p.base * AJUSTE_BASE_ACRIL;
-  if(sz === '3x3') return r5(base * (1-f) * p.area[sz] * AJUSTE_3CM * aj * COT) + (p.fijo ? r5(p.fijo * aj * COT) : 0);
+  var p = AC[prod], aj = AJUSTE_LISTA, f = d/100;
+  if(p.fixedUSD) return r5(p.fixedUSD[sz] * (1-f) * aj * COT);
+  var base = p.base;
+  if(sz === '3x3') return r5(p.base3 * (1-f) * p.area[sz] * aj * COT) + (p.fijo ? r5(p.fijo * aj * COT) : 0);
   return r5((base * (1-f) * p.area[sz] + p.fijo) * aj * COT);
 }
 
