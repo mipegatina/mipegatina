@@ -205,27 +205,24 @@ const BNA_VENDEDOR = 1560;           // BNA vendedor al 30/10/2026
 const MARGEN_DOLAR = 0.045;          // +4,5% sobre BNA
 const COTIZACION_DEFAULT = Math.round(BNA_VENDEDOR*(1+MARGEN_DOLAR)/5)*5; // 1630
 const PACK_DISPONIBLE = true;       // Nov 2026: packaging de planchas habilitado. Poner false para ocultarlo.
-const AJUSTE_LISTA = 1.03;           // todos los valores en USD
-const AJUSTE_ACRILICO = 1.05;        // solo acrílicos, encima de AJUSTE_LISTA
-const AJUSTE_3CM = 1.4;              // acrílicos de 3 cm (llavero y dije): +40% sobre el acrílico
-const AJUSTE_BASE_ACRIL = 1.20;      // Nov 2026: base del acrílico de llavero, imán y dije +20% (solo m²; cadena e imán fijos no suben). AJUSTE_ACRILICO (posavaso/premio) no se toca
-const AJUSTE_CARTEL = 1.08;          // Nov 2026: carteles acrílicos +8% parejo (el kit no cambia)
-const AJUSTE_POSAVASO_PREMIO = 1.08; // Nov 2026: posavaso y Premio | QR +8% parejo (AJUSTE_ACRILICO no se toca)
+// Desde el 30/11/2026 los USD de la lista YA INCLUYEN todos los aumentos anteriores: son el precio base (se lee y se edita el valor tal cual).
+// Próximo aumento por inflación en pesos: poner acá el factor (1.02 = +2%) y se aplica a TODOS los valores. Cuando se quiera, se multiplican los valores y se vuelve a 1.
+const AJUSTE_LISTA = 1;
 const RECARGO_SUNCATCHER = 1.15;     // Suncatcher = Vinilo Especial +15%
 function round5up(n){ return Math.ceil(Math.round(n*100)/100/5)*5; }
 
 // ---- USD por m² ----
 const M2_STICKER = {
-blancoPremium:{'5x5':40,'6x6':40,'8x8':32.1,'9x9':32.1},
-transparente:{'5x5':44,'6x6':44,'8x8':35.31,'9x9':35.31},
-especial:{'5x5':57.75,'6x6':57.75,'8x8':53.5,'9x9':53.5}
+blancoPremium:{'5x5':41.2,'6x6':41.2,'8x8':33.063,'9x9':33.063},
+transparente:{'5x5':45.32,'6x6':45.32,'8x8':36.3693,'9x9':36.3693},
+especial:{'5x5':59.4825,'6x6':59.4825,'8x8':55.105,'9x9':55.105}
 };
 M2_STICKER.blancoLaca = M2_STICKER.especial;
 M2_STICKER.suncatcher = {'8x8':M2_STICKER.especial['8x8']*RECARGO_SUNCATCHER,'9x9':M2_STICKER.especial['9x9']*RECARGO_SUNCATCHER};
 const M2_PLANCHA = {
-'10x7':{blancoPremium:32.1*1.10,transparente:35.31*1.10,especial:53.5*1.10},
-'10x15':{blancoPremium:32.1,transparente:35.31,especial:53.5},
-'15x21':{blancoPremium:32.1,transparente:35.31,especial:53.5}
+'10x7':{blancoPremium:33.063*1.10,transparente:36.3693*1.10,especial:55.105*1.10},
+'10x15':{blancoPremium:33.063,transparente:36.3693,especial:55.105},
+'15x21':{blancoPremium:33.063,transparente:36.3693,especial:55.105}
 };
 Object.keys(M2_PLANCHA).forEach(k=>{ M2_PLANCHA[k].blancoLaca = M2_PLANCHA[k].especial; });
 const DIM_PLANCHA = {'10x7':[10,7],'10x15':[10,15],'15x21':[15,21]};
@@ -258,7 +255,7 @@ premio:{
 '15x21':{qtys:[1,5,10,25,50],desc:[[5,5],[10,10],[25,15]],top:50}},
 posavaso:{'9.5x9.5':{qtys:[12,36,60,84],desc:[[36,5],[60,10],[84,15]]}},
 carteles:{'20x30':{qtys:[1,5],desc:[[5,5]]},'30x40':{qtys:[1,5],desc:[[5,5]]}},
-libreta:{'unico':{qtys:[20,50,100,200],desc:[[100,5],[200,10]]}}, lapicera:{'unico':{qtys:[120,240,600,1200],desc:[[600,5],[1200,10]]}}
+rollup:{'unico':{qtys:[1,5,10],desc:[[5,5],[10,10]]}}, tensor:{'unico':{qtys:[1,5,10],desc:[[5,5],[10,10]]}}, libreta:{'unico':{qtys:[20,50,100,200],desc:[[100,5],[200,10]]}}, lapicera:{'unico':{qtys:[120,240,600,1200],desc:[[600,5],[1200,10]]}}
 };
 function descFor(qty,tr){
 let d=0; for(const [q,p] of tr.desc){ if(qty>=q) d=p; }
@@ -281,27 +278,26 @@ function disenosDe(tabId,st,q){
 }
 // ---- ACRÍLICOS / MERCH ----
 const ACRIL = {
-llavero:{label:'Llavero',sub:'Incluye cadena metálica reforzada',base:300*AJUSTE_BASE_ACRIL,fijo:0.143,sizes:{'3x3':{area:.00108,aj3:true},'5x5':{area:.0025},'6x6':{area:.0036}}},
-iman:{label:'Imán',sub:'Imán en toda la superficie',base:300*AJUSTE_BASE_ACRIL,fijo:0.11,sizes:{'5x5':{area:.0025},'6x6':{area:.0036}}},
-dije:{label:'Dije',sub:'Sin accesorio, solo acrílico',base:300*AJUSTE_BASE_ACRIL,fijo:0,sizes:{'3x3':{area:.00108,aj3:true},'5x5':{area:.0025},'6x6':{area:.0036}}},
-posavaso:{label:'Posavaso',sub:'Espesor 2 mm · sin base antideslizante',base:0,fijo:0,sizes:{'9.5x9.5':{area:.009025,usd:1.75}}},
-premio:{label:'Premio | QR',sub:'Acrílico macizo 10 mm · 10×10 sin base, 15×21 con base acrílica',base:0,fijo:0,sizes:{'10x10':{area:.01,usd:19.8},'15x21':{area:.0315,usd:50}}}
+llavero:{label:'Llavero',sub:'Incluye cadena metálica reforzada',base:389.34,fijo:0.1546545,sizes:{'3x3':{area:.00108,base:545.076},'5x5':{area:.0025},'6x6':{area:.0036}}},
+iman:{label:'Imán',sub:'Imán en toda la superficie',base:389.34,fijo:0.118965,sizes:{'5x5':{area:.0025},'6x6':{area:.0036}}},
+dije:{label:'Dije',sub:'Sin accesorio, solo acrílico',base:389.34,fijo:0,sizes:{'3x3':{area:.00108,base:545.076},'5x5':{area:.0025},'6x6':{area:.0036}}},
+posavaso:{label:'Posavaso',sub:'Espesor 2 mm · sin base antideslizante',base:0,fijo:0,sizes:{'9.5x9.5':{area:.009025,usd:2.044035}}},
+premio:{label:'Premio | QR',sub:'Acrílico macizo 10 mm · 10×10 sin base, 15×21 con base acrílica',base:0,fijo:0,sizes:{'10x10':{area:.01,usd:23.126796},'15x21':{area:.0315,usd:58.401}}}
 };
-// ---- CARTELES ACRÍLICOS (Oct 2026): USD/m² en 3 mm, otros espesores proporcionales; kit de sujeción aparte (no lleva descuento) ----
-const CARTEL_USD_M2_3MM = 360*AJUSTE_CARTEL, CARTEL_KIT_USD = 11;
+// ---- CARTELES ACRÍLICOS (Oct 2026): USD/m² en 3 mm, solo 3 mm; kit de sujeción aparte (no lleva descuento) ----
+const CARTEL_USD_M2_3MM = 335.265, CARTEL_KIT_USD = 11.8965;   // USD/m² en 3 mm (= 310 + ajustes de hoy); kit aparte, sin descuento
 const CARTEL = {
-cartel3:{label:'Cartel acrílico 3 mm',sub:'Acrílico de 3 mm · impresión directa',mult:1},
-cartel6:{label:'Cartel acrílico 6 mm',sub:'Acrílico de 6 mm · impresión directa',mult:2},
-cartel10:{label:'Cartel acrílico 10 mm',sub:'Acrílico de 10 mm · impresión directa',mult:10/3}
+cartel3:{label:'Cartel acrílico 3 mm',sub:'Acrílico de 3 mm · impresión directa',mult:1}
 };
 const CARTEL_AREA = {'20x30':.06,'30x40':.12};
 // ---- PACKAGING PLANCHAS (Oct 2026): extra FIJO en pesos por plancha = cartón (hoja A3 a $1.800 / piezas por hoja) + $250 de bolsa y mano de obra. No lleva descuento por cantidad. La 10x7 no tiene packaging.
 const PACK_PL = {'10x15':{superior:0.2398},'15x21':{superior:0.2776}}; // USD por plancha (sigue el dólar de la lista; a $1.630 = 390/450 ARS; -10% el 19/11/2026)
-// ---- MERCH (Oct 2026): lapiceras y libretas ----
+// ---- ROLL-UP BANNER (Nov 2026): reemplaza a Merch. Precio fijo en USD; incluye estructura, bolso e impresión; una sola medida 85 × 200 cm ----
 const MERCHP = {
-libreta:{label:'Libreta de bolsillo',sub:'Tapa dura, hojas lisas · 90 × 140 mm · impresión UV full color · mín. 20 u',usd:4.1738},
-lapicera:{label:'Lapicera Eco',sub:'ABS + madera · impresión UV full color · mín. 120 u',usd:0.4234}
+rollup:{label:'Roll-up',sub:'Estructura enrollable, bolso e impresión full color incluidos · 85 × 200 cm',usd:55.214},
+tensor:{label:'Doble tensor',sub:'Estructura doble tensor, bolso e impresión full color incluidos · 90 × 190 cm',usd:42.944}
 };
+// Merch (oct 2026) OCULTO desde nov 2026: libreta usd 4.1738 (mín. 20 u) y lapicera usd 0.4234 (mín. 120 u); sus tramos siguen en TRAMOS.
 
 // ===== TABS =====
 const TABS = [
@@ -340,25 +336,25 @@ const TABS = [
  tramo:(m,s)=>TRAMOS[m][s],
  area:(m,s)=>ACRIL[m].base>0?ACRIL[m].sizes[s].area:null,
  unit(m,s,rate,d){
-  const p=ACRIL[m], sd=p.sizes[s], dd=d/100, aj=AJUSTE_LISTA*AJUSTE_ACRILICO;
-  if(sd.aj3) return round5up(p.base*(1-dd)*sd.area*AJUSTE_3CM*aj*rate)+(p.fijo?round5up(p.fijo*aj*rate):0);
-  const uU=((sd.usd!=null)?sd.usd*(1-dd):p.base*(1-dd)*sd.area+p.fijo)*aj*((m==='posavaso'||m==='premio')?AJUSTE_POSAVASO_PREMIO:1);
+  const p=ACRIL[m], sd=p.sizes[s], dd=d/100, aj=AJUSTE_LISTA;
+  if(sd.base!=null) return round5up(sd.base*(1-dd)*sd.area*aj*rate)+(p.fijo?round5up(p.fijo*aj*rate):0);
+  const uU=((sd.usd!=null)?sd.usd*(1-dd):p.base*(1-dd)*sd.area+p.fijo)*aj;
   return round5up(uU*rate);
  },
  note:(m,s)=>(s==='3x3'?'Los de 3 cm llevan un recargo propio (+40% sobre el acrílico). La cadena del llavero no lo lleva.':'')},
 {id:'carteles',label:'Carteles acrílicos',short:'Carteles',unitWord:'cartel',
- matLabel:'Espesor',
+ matLabel:'Producto',
  mats:()=>Object.keys(CARTEL).map(k=>({v:k,l:CARTEL[k].label,s:CARTEL[k].sub})),
  sizes:()=>Object.keys(CARTEL_AREA).map(s=>({v:s,l:s.replace('x',' × ')+' cm'})),
  extra:{label:'Sujeción',def:'bifaz',opts:[{v:'bifaz',l:'Cinta Bifaz',sh:'Bifaz',s:'Sin cargo'},{v:'orificios',l:'Orificios con separadores y embellecedores',sh:'Con orificios',s:'Kit USD 11 por cartel · el descuento no aplica al kit'}]},
  tramo:(m,s)=>TRAMOS.carteles[s],
  area:()=>null,
  unit(m,s,rate,d,x){
-  const aj=AJUSTE_LISTA*AJUSTE_ACRILICO, uc=CARTEL_USD_M2_3MM*CARTEL[m].mult*(1-d/100)*CARTEL_AREA[s]*aj;
+  const aj=AJUSTE_LISTA, uc=CARTEL_USD_M2_3MM*CARTEL[m].mult*(1-d/100)*CARTEL_AREA[s]*aj;
   return round5up(uc*rate)+(x==='orificios'?round5up(CARTEL_KIT_USD*aj*rate):0);
  },
- note:()=>'Fondo blanco o transparente, y orientación vertical u horizontal: mismo precio. Con orificios se suma el kit de separadores y embellecedores (USD 11 por cartel), sin descuento.'},
-{id:'merch',label:'Merch',short:'Merch',unitWord:'unidad',
+ note:()=>'Orientación vertical u horizontal: mismo precio. Con orificios se suma el kit de separadores y embellecedores (USD 11 por cartel), sin descuento.'},
+{id:'merch',label:'Banner con estructura',short:'Banners',unitWord:'banner',
  matLabel:'Producto',
  mats:()=>Object.keys(MERCHP).map(k=>({v:k,l:MERCHP[k].label,s:MERCHP[k].sub})),
  sizes:()=>[{v:'unico',l:'Único'}],
@@ -366,7 +362,7 @@ const TABS = [
  tramo:(m)=>TRAMOS[m].unico,
  area:()=>null,
  unit(m,s,rate,d){ return round5up(MERCHP[m].usd*(1-d/100)*AJUSTE_LISTA*rate); },
- note:()=>'Impresión UV full color. Mínimo: libreta 20 u, lapicera 120 u.'}
+ note:()=>'Incluye estructura, bolso e impresión full color. Roll-up 85 × 200 cm · Doble tensor 90 × 190 cm. Descuento: 5% desde 5 u, 10% desde 10 u.'}
 ];
 
 // ===== ESTADO =====
