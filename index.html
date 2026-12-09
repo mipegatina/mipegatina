@@ -1602,6 +1602,7 @@ unlockAcril(3); showPending();
 };
 g.appendChild(b);
 });
+cotQtyCustomUI(g,tr,function(){ unlockAcril(3); showPending(); });
 }
 function unlockAcril(n){
 // n: 1=medida activa, 2=cantidad activa, 3=completo. Steps usados: 1(prod),3(medida),4(cantidad)
@@ -1687,6 +1688,7 @@ const pm = document.getElementById('pending-msg');
 const ra = document.getElementById('results-area');
 if(pm) pm.style.display='flex';
 if(ra) ra.style.display='none';
+{ const _w=document.getElementById('wholesale-msg'); if(_w) _w.style.display='none'; }
 updateBadges();
 }
 // Nov 2026: disenos por medida. 5x5/6x6: tope 15 desde 1200 u · 8x8/9x9: 12 desde 600 u · planchas: 10x7 4/10/10/12, 10x15 10 desde 500 u, 15x21 6 desde 150 u. Escalon de entrada: 2.
@@ -1695,13 +1697,15 @@ DISENOS_SUELTO['6x6']=DISENOS_SUELTO['5x5']; DISENOS_SUELTO['9x9']=DISENOS_SUELT
 const DISENOS_ACRIL={30:4,60:5,100:7,150:10,250:15,400:15,600:15,1000:15}; // Nov 2026: tope de 15 diseños desde 250 u
 const DISENOS_POSAVASO={12:2,36:4,60:6,84:8};
 const DISENOS_PLANCHA={'10x7':{200:4,500:10,1000:10,2000:12},'10x15':{50:2,100:4,250:5,500:10,1000:10},'15x21':{30:2,60:4,150:6,300:6,600:6}};
-function disenosSticker(producto,size,qty){ var t=(producto==='plancha'?DISENOS_PLANCHA:DISENOS_SUELTO)[size]; return t?(t[qty]||null):null; }
+function dFloor(t,q){ if(!t) return null; if(t[q]!=null) return t[q]; var best=null,bk=-1; Object.keys(t).forEach(function(k){ var n=+k; if(n<=q && n>bk){ bk=n; best=t[k]; } }); return best; }
+function disenosSticker(producto,size,qty){ var t=(producto==='plancha'?DISENOS_PLANCHA:DISENOS_SUELTO)[size]; return t?(dFloor(t,qty)||null):null; }
 function showBigPrice(){
 if(!cot.materialKey || !cot.size || !cot.qty){
 const pm=document.getElementById('pending-msg');
 const ra=document.getElementById('results-area');
 if(pm) pm.style.display='flex';
 if(ra) ra.style.display='none';
+{ const _w=document.getElementById('wholesale-msg'); if(_w && !window._whsKeep) _w.style.display='none'; }
 updateBadges();
 return;
 }
@@ -1804,7 +1808,7 @@ window.scrollTo({top:targetTop,behavior:'smooth'});
 },300);
 }
   var _db=document.getElementById('r-designs-box'),_dv=document.getElementById('r-designs');
-  if(_db&&_dv){var _d=cot.cat==='stickers'&&(cot.producto==='suelto'||cot.producto==='plancha')?disenosSticker(cot.producto,cot.size,cot.qty):cot.cat==='acrilicos'?(cot.materialKey==='posavaso'?DISENOS_POSAVASO[cot.qty]:cot.materialKey==='premio'?null:DISENOS_ACRIL[cot.qty]):null;var _pl=cot.cat==='stickers'&&cot.producto==='plancha',_ln=document.getElementById('r-pl-note'),_lb=_db.querySelector('.rpb-label'),_sb=_db.querySelector('.rpb-sub');if(_lb)_lb.textContent=_pl?'Planchas distintas':'Diseños distintos';if(_sb)_sb.textContent=_pl?'':'hasta';if(_ln)_ln.style.display=(_pl&&_d)?'flex':'none';if(_d){_dv.textContent=_pl?('hasta '+_d):_d;_db.style.display='';}else{_db.style.display='none';}}
+  if(_db&&_dv){var _d=cot.cat==='stickers'&&(cot.producto==='suelto'||cot.producto==='plancha')?disenosSticker(cot.producto,cot.size,cot.qty):cot.cat==='acrilicos'?(cot.materialKey==='posavaso'?dFloor(DISENOS_POSAVASO,cot.qty):cot.materialKey==='premio'?null:dFloor(DISENOS_ACRIL,cot.qty)):null;var _pl=cot.cat==='stickers'&&cot.producto==='plancha',_ln=document.getElementById('r-pl-note'),_lb=_db.querySelector('.rpb-label'),_sb=_db.querySelector('.rpb-sub');if(_lb)_lb.textContent=_pl?'Planchas distintas':'Diseños distintos';if(_sb)_sb.textContent=_pl?'':'hasta';if(_ln)_ln.style.display=(_pl&&_d)?'flex':'none';if(_d){_dv.textContent=_pl?('hasta '+_d):_d;_db.style.display='';}else{_db.style.display='none';}}
 }
 function resetFrom(step){
 if(typeof _lastStep!=='undefined' && _lastStep >= step){ _lastStep = step - 1; }
@@ -1892,6 +1896,7 @@ if(subBlock) subBlock.style.display='block';
 renderSubOptions(matData.subOptions);
 const s3=document.getElementById('step3-block');
 if(s3) s3.classList.add('locked');
+if(_stepReady && subBlock){ clearTimeout(unlockStep._st); unlockStep._st=setTimeout(()=>{subBlock.scrollIntoView({behavior:'smooth',block:'center'});},250); }
 showPending(); return;
 } else {
 if(subBlock) subBlock.style.display='none';
@@ -2052,6 +2057,7 @@ qtysFor(tr).forEach(unidades=>{
   };
   g.appendChild(btn);
 });
+cotQtyCustomUI(g,tr,function(){ unlockStep(4); showPending(); });
 }
 // ===== PRECIOS POR PLIEGO =====
 // Pliego 50×50cm, separación 5mm, mínimo 2 pliegos
@@ -2093,7 +2099,7 @@ const TRAMOS = {
       '15x21': { qtys:[1,5,10,25,50], desc:[{q:5,d:5},{q:10,d:10},{q:25,d:15}], mayorista:50 },
     },
     posavaso: {
-      '9.5x9.5': { qtys:[12,36,60,84], desc:[{q:36,d:5},{q:60,d:10},{q:84,d:15}] },
+      '9.5x9.5': { qtys:[12,36,60,84], step:12, desc:[{q:36,d:5},{q:60,d:10},{q:84,d:15}] },
     },
     hojaA3:   { 'A3': { qtys:[1,5,10], desc:[{q:10,d:10}] } },
     cartel3:  { '20x30': { qtys:[1,5], desc:[{q:5,d:5}] }, '30x40': { qtys:[1,5], desc:[{q:5,d:5}] } },
@@ -2270,7 +2276,7 @@ function whsEnviar(){
   const sz   = cot.size  || '';
   const qty  = cot.qty   ? cot.qty.toLocaleString('es-AR')+' u' : '';
   const cat  = cot.cat === 'merch' ? 'Remeras Personalizadas' : cot.cat === 'merchp' ? 'Banner con estructura' : cot.cat === 'acrilicos' ? (cotEC[cot.materialKey]?.label||'Acrílico') : (cot.producto==='plancha'?'Plancha':'Sticker suelto');
-  const detalle = [cat, mat, sz ? sz+' cm' : '', (typeof cotCutLabel==='function'?cotCutLabel():''), qty].filter(Boolean).join(' · ');
+  const detalle = [cat, mat, sz ? sz+' cm' : '', (typeof cotCutLabel==='function'?cotCutLabel():''), (typeof dijeLabel==='function'&&cot.cat==='acrilicos'&&cot.materialKey==='dije'?dijeLabel():''), qty].filter(Boolean).join(' · ');
   if(btn){ btn.disabled=true; btn.textContent='Enviando…'; }
   if(status){ status.style.color='rgba(10,10,10,.5)'; status.textContent='Enviando…'; }
   const mensaje = (document.getElementById('whs-mensaje')?.style.display !== 'none' ? document.getElementById('whs-mensaje')?.value : '') || '';
@@ -3698,6 +3704,7 @@ borde: ''
 if(cot.cat==='merch'){ const _ts=tallesElegidos().filter(t=>cot.talles[t]>0); item.talles={}; _ts.forEach(t=>item.talles[t]=cot.talles[t]); item.size=_ts[0]; item.qtyNum=cot.qty; item.colores={}; _ts.forEach(t=>item.colores[t]={Negro:(cot.tc&&cot.tc[t]&&cot.tc[t].Negro)||0,Blanco:(cot.tc&&cot.tc[t]&&cot.tc[t].Blanco)||0}); item.medida=_ts.map(t=>{const c=item.colores[t]; return t+': '+COLORES_REMERA.filter(k=>c[k]>0).map(k=>k+' ×'+c[k]).join(' + ');}).join(' · '); }
 if(cot.cat==='merchp' && !acrilSizeLabel(cot.size,cot.materialKey)) item.medida='';
 if(cotEC[cot.materialKey] && cotEC[cot.materialKey].cartel){ if((item.medida||'').indexOf(cartelLabel())<0) item.medida=(item.medida?item.medida+' · ':'')+cartelLabel(); item.cartelSuj=cot.cartelSuj; item.cartelOri=cot.cartelOri; item.cartelFondo=cot.cartelFondo; }
+if(cot.cat==='acrilicos' && cot.materialKey==='dije' && cot.dijeHole==='con'){ item.dijeHole='con'; item.medida=(item.medida?item.medida+' · ':'')+dijeLabel(); }
 if(typeof cotCutLabel==='function' && cotCutLabel()){ item.corte=cot.corte; item.medida=(item.medida?item.medida+' · ':'')+cotCutLabel(); }
 if(cot.cat==='stickers' && cot.producto==='plancha' && cot.packaging){ item.packaging=cot.packaging; item.medida=(item.medida?item.medida+' · ':'')+'Packaging: '+({superior:'Bolsa + cartón superior'}[cot.packaging]||''); }
 carrito.push(item);
@@ -5072,6 +5079,77 @@ window.plInk=(function(){
     else x.fill(new Path2D(P[i]));
     cache[i]=c; return c;
   };
+})();
+</script>
+<script id="qty-custom-js">
+/* Cantidad personalizada: minimo = primer boton, maximo = ultimo boton; arriba del maximo va a consulta */
+(function(){ var st=document.createElement('style'); st.textContent=
+'#qty-grid .qty-custom-btn{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:7px;border-style:dashed!important;font-weight:700}'+
+'#qty-grid .qty-custom-row{grid-column:1/-1;display:none;gap:8px;align-items:stretch;flex-wrap:wrap}'+
+'#qty-grid .qty-custom-row input{flex:1 1 120px;min-width:0;font:inherit;font-size:.95rem;padding:11px 12px;border:1px solid rgba(10,10,10,.3);border-radius:4px;background:#fff;color:#0a0a0a}'+
+'#qty-grid .qty-custom-row button{flex:0 0 auto;font:inherit;font-weight:700;font-size:.85rem;padding:11px 18px;border:0;border-radius:4px;background:#0a0a0a;color:#fff;cursor:pointer}'+
+'#qty-grid .qty-custom-msg{grid-column:1/-1;font-size:.78rem;line-height:1.4;color:rgba(10,10,10,.7);display:none}'+
+'#qty-grid .qty-custom-msg.err{color:#b3261e}';
+document.head.appendChild(st); })();
+function cotQtyCustomUI(g,tr,after){
+  var qs=qtysFor(tr); if(!g||!qs.length) return;
+  var min=qs[0], max=qs[qs.length-1], fmt=function(n){return n.toLocaleString('es-AR');};
+  var btn=document.createElement('button'); btn.type='button'; btn.className='opt-pill qty-custom-btn';
+  btn.innerHTML='<span style="color:var(--green);font-size:1rem;line-height:1;">+</span> Otra cantidad';
+  var row=document.createElement('div'); row.className='qty-custom-row';
+  row.innerHTML='<input type="number" inputmode="numeric" min="'+min+'" max="'+max+'" step="'+(tr.step||1)+'" placeholder="Entre '+fmt(min)+' y '+fmt(max)+'" aria-label="Cantidad personalizada"><button type="button">Calcular</button>';
+  var msg=document.createElement('div'); msg.className='qty-custom-msg';
+  g.appendChild(btn); g.appendChild(row); g.appendChild(msg);
+  var inp=row.querySelector('input'), go=row.querySelector('button');
+  function say(t,err){ msg.textContent=t; msg.className='qty-custom-msg'+(err?' err':''); msg.style.display=t?'block':'none'; }
+  function reset(){ row.style.display='none'; say(''); inp.value=''; btn.innerHTML='<span style="color:var(--green);font-size:1rem;line-height:1;">+</span> Otra cantidad'; }
+  g.querySelectorAll('.opt-pill:not(.qty-custom-btn)').forEach(function(p){ p.addEventListener('click',reset); });
+  btn.onclick=function(){ row.style.display='flex'; inp.focus(); };
+  function apply(){
+    var n=parseInt(inp.value,10);
+    if(!n||n<min){ say('La cantidad mínima para esta opción es '+fmt(min)+' unidades.',true); return; }
+    if(tr.step && n%tr.step!==0){ say('Se vende por docenas: ingresá un múltiplo de '+tr.step+' (por ejemplo '+(tr.step*2)+', '+(tr.step*4)+').',true); return; }
+    if(n>max){ say('',false); cotQtyConsulta(n,max); return; }
+    say('');
+    g.querySelectorAll('.opt-pill').forEach(function(e){e.classList.remove('selected');});
+    btn.classList.add('selected'); btn.innerHTML=qtyPillHTML(n,tr);
+    cot.qty=n; cot.printType='standard'; after();
+  }
+  go.onclick=apply; inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); apply(); } });
+}
+function cotQtyConsulta(n,max){
+  cot.qty=n;
+  var wp=document.getElementById('wholesale-msg'), ra=document.getElementById('results-area'), pm=document.getElementById('pending-msg');
+  if(pm) pm.style.display='none'; if(ra) ra.style.display='none';
+  if(!wp) return; wp.style.display='flex';
+  var b=document.getElementById('whs-btn'); if(b){b.disabled=false;b.style.display='';b.textContent='Enviar consulta';}
+  var s=document.getElementById('whs-status'); if(s) s.textContent='';
+  var t=document.getElementById('whs-title'); if(t) t.textContent='Más de '+max.toLocaleString('es-AR')+' unidades: te cotizamos a medida';
+  var sb=document.getElementById('whs-sub'); if(sb) sb.textContent='Para cantidades mayores te armamos un precio especial. Dejanos tus datos y te respondemos en menos de 24 hs.';
+  var tx=document.getElementById('whs-mensaje'); if(tx){ tx.style.display='block'; tx.value='Necesito '+n.toLocaleString('es-AR')+' unidades.'; }
+  setTimeout(function(){ wp.scrollIntoView({behavior:'smooth',block:'center'}); },100);
+}
+</script>
+<script id="dije-js">
+/* Dije acrilico: con o sin orificio para llavero (sin costo, solo se informa en el pedido) */
+function dijeLabel(){ return cot.dijeHole==='con' ? 'Con orificio para llavero' : 'Sin orificio'; }
+function renderDijeOpts(){
+  var b=document.getElementById('step-dije-opts'), s4=document.getElementById('step4-block'); if(!s4) return;
+  if(!b){
+    s4.insertAdjacentHTML('beforebegin','<div class="cot-block step-block" id="step-dije-opts" style="display:none"><div class="step-header"><div class="sec-label" style="margin-bottom:0;">Orificio para llavero</div></div><div class="opt-pills" id="dije-hole" style="margin-top:8px;grid-template-columns:1fr 1fr;"></div></div>');
+    b=document.getElementById('step-dije-opts');
+  }
+  var on=!!(cot&&cot.cat==='acrilicos'&&cot.materialKey==='dije');
+  b.style.display=on?'':'none'; if(!on) return;
+  if(!cot.dijeHole) cot.dijeHole='sin';
+  function pill(sel,v,t,sub){ return '<button type="button" class="opt-pill cartel-pill'+(sel?' selected':'')+'" onclick="setDijeHole(\''+v+'\')"><b>'+t+'</b><small>'+sub+'</small></button>'; }
+  document.getElementById('dije-hole').innerHTML=pill(cot.dijeHole!=='con','sin','Sin orificio','Dije liso')+pill(cot.dijeHole==='con','con','Con orificio','Para colgar o usar de llavero · sin cargo');
+}
+function setDijeHole(v){ cot.dijeHole=v; renderDijeOpts(); if(cot.qty) showPending(); }
+(function(){
+  var _oc=onCatSelect; onCatSelect=window.onCatSelect=function(c){ cot.dijeHole='sin'; var r=_oc.apply(this,arguments); renderDijeOpts(); return r; };
+  var _sp=selectAcrilProducto; selectAcrilProducto=window.selectAcrilProducto=function(v,b){ cot.dijeHole='sin'; var r=_sp.apply(this,arguments); renderDijeOpts(); return r; };
+  var _rc=resetCotizador; resetCotizador=window.resetCotizador=function(){ cot.dijeHole='sin'; var r=_rc.apply(this,arguments); renderDijeOpts(); return r; };
 })();
 </script>
 <script id="cartel-js">
