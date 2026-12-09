@@ -4738,8 +4738,9 @@ function plRing(W,H,cells){
 }
 function acrKind(){ return (typeof cot!=='undefined' && cot.cat==='acrilicos' && (cot.materialKey==='llavero'||cot.materialKey==='dije'||cot.materialKey==='iman'||cot.materialKey==='posavaso')) ? cot.materialKey : null; }
 function acrBuild(kind,W,H){
-  var k=kind+'|'+W+'x'+H; if(_ac&&_ac.k===k) return _ac;
-  var iman=(kind==='iman'), pos=(kind==='posavaso'), hole=(kind==='llavero'||kind==='dije');
+  var _dh=(kind==='dije'&&typeof cot!=='undefined'&&cot.dijeHole==='con');
+  var k=kind+'|'+W+'x'+H+(_dh?'|h':''); if(_ac&&_ac.k===k) return _ac;
+  var iman=(kind==='iman'), pos=(kind==='posavaso'), hole=(kind==='llavero'||_dh);
   var lw=CW*(pos?0.4:0.62), lh=lw*logoInk.height/logoInk.width; if(lh>CH*0.5){ lh=CH*0.5; lw=lh*logoInk.width/logoInk.height; }
   var lx=(CW-lw)/2, ly=(CH-lh)/2+(hole?12:0);
   var sh=document.createElement('canvas'); sh.width=W; sh.height=H; var sx=sh.getContext('2d');
@@ -5145,7 +5146,7 @@ function renderDijeOpts(){
   function pill(sel,v,t,sub){ return '<button type="button" class="opt-pill cartel-pill'+(sel?' selected':'')+'" onclick="setDijeHole(\''+v+'\')"><b>'+t+'</b><small>'+sub+'</small></button>'; }
   document.getElementById('dije-hole').innerHTML=pill(cot.dijeHole!=='con','sin','Sin orificio','Dije liso')+pill(cot.dijeHole==='con','con','Con orificio','Para colgar o usar de llavero · sin cargo');
 }
-function setDijeHole(v){ cot.dijeHole=v; renderDijeOpts(); if(cot.qty) showPending(); }
+function setDijeHole(v){ cot.dijeHole=v; renderDijeOpts(); if(cot.qty) showPending(); if(typeof cotSampleUpdate==='function') cotSampleUpdate(); }
 (function(){
   var _oc=onCatSelect; onCatSelect=window.onCatSelect=function(c){ cot.dijeHole='sin'; var r=_oc.apply(this,arguments); renderDijeOpts(); return r; };
   var _sp=selectAcrilProducto; selectAcrilProducto=window.selectAcrilProducto=function(v,b){ cot.dijeHole='sin'; var r=_sp.apply(this,arguments); renderDijeOpts(); return r; };
