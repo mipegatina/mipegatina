@@ -188,6 +188,15 @@ var TOP_SUELTO = {'5x5':3000,'6x6':3000,'8x8':1500,'9x9':1500};
 // Nov 2026: escalon de entrada (1er escalon) = precio del 2do escalon x factor por material. El porcentaje que se muestra es el ahorro contra la entrada, redondeado hacia abajo a multiplos de 5.
 var ENTRY_SUELTO = {'5x5':{blancoPremium:1.3235,transparente:1.2972,especial:1.3061},'6x6':{blancoPremium:1.3061,transparente:1.3148,especial:1.0571},'8x8':{blancoPremium:1.2898,transparente:1.1973,especial:1.0956},'9x9':{blancoPremium:1.3068,transparente:1.3092,especial:1.1164}};
 function descReal(tbl, top, q){ var d=0; tbl.forEach(function(t){ if(q>=t[0]) d=t[1]; }); if(q>=top) d+=5; return d/100; }
+// Dic 2026: desde la 2da escala el descuento que se muestra baja 5 puntos (20% pasa a 15%, etc.). Para volver atras: SUBE_ESCALA = 0
+var SUBE_ESCALA = 0.05;
+function unitEscala(base, entryTbl, k, d, q, qtys){
+  var f = entryTbl ? (entryTbl[k]!=null ? entryTbl[k] : entryTbl.especial) : 1;
+  if(!SUBE_ESCALA || (entryTbl && q < qtys[1])) return r5(base*(q<qtys[1]?f:1)*(1-d)); // sin entrada (10x7): +5% en todas las escalas
+  var P = r5(base*((1-d) + SUBE_ESCALA*f));
+  if(entryTbl){ var E=r5(base*f), Pold=r5(base*(1-d)); var pf=function(p){ return p>=E ? 0 : Math.floor(((E-p)/E*100)/5)*5; }; var tgt=Math.max(0,pf(Pold)-5); var g=0; while(pf(P)>tgt && g++<20) P+=5; g=0; while(P-5>0 && pf(P)<tgt && g++<20) P-=5; }
+  return P;
+}
 function entryF(tbl, k, q, qtys){ if(q>=qtys[1]) return 1; var f=tbl[k]!=null?tbl[k]:tbl.especial; return f; }
 function pctEntrada(unit, k, q, qtys){ if(q<=qtys[0]) return 0; var E=unit(k,qtys[0]), P=unit(k,q); return P<E ? Math.floor(((E-P)/E*100)/5)*5 : 0; }
 var COL_VINILO = {
@@ -250,7 +259,7 @@ var TABS = {
         var cm = sz.split('x')[0];
         return { id:sz, label:cm + ' cm', sub:'lado más largo', cols:cols.map(function(k){ return { k:k, label:COL_VINILO[k].label }; }),
           qtys:QTY_SUELTO[sz], disc:function(q){ return 0; },
-          unit:function(k,q){ var area=(+cm/100)*(+cm/100); var base=r5(M2_STICKER[k][sz]*AJUSTE_LISTA*area*COT); var d=descReal(DESC_SUELTO[sz],TOP_SUELTO[sz],q); return r5(base*entryF(ENTRY_SUELTO[sz],k,q,QTY_SUELTO[sz])*(1-d)); },
+          unit:function(k,q){ var area=(+cm/100)*(+cm/100); var base=r5(M2_STICKER[k][sz]*AJUSTE_LISTA*area*COT); var d=descReal(DESC_SUELTO[sz],TOP_SUELTO[sz],q); return unitEscala(base, ENTRY_SUELTO[sz], k, d, q, QTY_SUELTO[sz]); },
           pct:function(k,q){ return pctEntrada(this.unit,k,q,QTY_SUELTO[sz]); },
           title:function(k){ return 'Sticker suelto · ' + COL_VINILO[k].label; } };
       });
@@ -268,7 +277,7 @@ var TABS = {
     groups:['10x7','10x15','15x21'].map(function(sz){
       return { id:sz, label:sz.replace('x',' × ') + ' cm', sub:'plancha', cols:['blancoPremium','transparente','especial'].map(function(k){ return { k:k, label:COL_VINILO[k].label }; }),
         qtys:QTY_PLANCHA[sz], disc:function(q){ return discPlancha(q,sz)*100; },
-        unit:function(k,q){ var d=DIM_PL[sz]; var base=r5(M2_PLANCHA[sz][k]*AJUSTE_LISTA*(d[0]/100)*(d[1]/100)*COT); var dd=discPlancha(q,sz); var ef=ENTRY_PLANCHA[sz]?entryF(ENTRY_PLANCHA[sz],k,q,QTY_PLANCHA[sz]):1; return r5(base*ef*(1-dd)); },
+        unit:function(k,q){ var d=DIM_PL[sz]; var base=r5(M2_PLANCHA[sz][k]*AJUSTE_LISTA*(d[0]/100)*(d[1]/100)*COT); var dd=discPlancha(q,sz); return unitEscala(base, ENTRY_PLANCHA[sz], k, dd, q, QTY_PLANCHA[sz]); },
         pct:ENTRY_PLANCHA[sz]?function(k,q){ return pctEntrada(this.unit,k,q,QTY_PLANCHA[sz]); }:null,
         title:function(k){ return 'Plancha de stickers · ' + COL_VINILO[k].label; } };
     })
