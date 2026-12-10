@@ -109,7 +109,7 @@ td.q{font-weight:800}
 
 <div class="top"><div class="top-row">
   <div class="brand"><img src="/img/img-01.png" alt="Mi Pegatina"><span>Lista de precios</span></div>
-  <span class="badge">NOVIEMBRE 2026</span>
+  <span class="badge">DICIEMBRE 2026</span>
 </div></div>
 
 <div class="wrap">
@@ -139,7 +139,7 @@ td.q{font-weight:800}
     <div><h4>Plazo y precios</h4><ul>
       <li>Producción: <b>5 días hábiles</b> desde que se aprueba el diseño y se acredita el pago.</li>
       <li>Todos los precios son por unidad y <b>sin IVA</b>. Si necesitás factura A o B se suma el 21%.</li>
-      <li>Lista vigente: Noviembre 2026.</li>
+      <li>Lista vigente: DICIEMBRE 2026.</li>
     </ul></div>
     <div><h4>Mínimos por producto</h4><ul>
       <li>Stickers sueltos: 100 u en 5 y 6 cm · 50 u en 8 y 9 cm.</li>
@@ -180,73 +180,41 @@ var r5 = function(n){ return Math.ceil(Math.round(n*100)/100/5)*5; };
 var $ = function(id){ return document.getElementById(id); };
 var money = function(n){ return '$' + Math.round(n).toLocaleString('es-AR'); };
 
-/* ---------- datos: stickers sueltos ---------- */
-var M2_STICKER = {
-  blancoPremium: { '5x5':41.2, '6x6':41.2, '8x8':33.063, '9x9':33.063 },
-  transparente:  { '5x5':45.32, '6x6':45.32, '8x8':36.3693, '9x9':36.3693 },
-  especial:      { '5x5':59.4825, '6x6':59.4825, '8x8':55.105, '9x9':55.105 }
-};
-M2_STICKER.suncatcher = { '8x8': 55.105*RECARGO_SUNCATCHER, '9x9': 55.105*RECARGO_SUNCATCHER };
-var QTY_SUELTO = {'5x5':[100,200,400,800,1500,3000],'6x6':[100,200,400,800,1500,3000],'8x8':[50,100,200,400,750,1500],'9x9':[50,100,200,400,750,1500]};
-var DESC_SUELTO = {'5x5':[[400,5],[800,10],[1500,15]],'6x6':[[400,5],[800,10],[1500,15]],'8x8':[[200,5],[400,10],[750,15]],'9x9':[[200,5],[400,10],[750,15]]};
-var TOP_SUELTO = {'5x5':3000,'6x6':3000,'8x8':1500,'9x9':1500};
-// Nov 2026: escalon de entrada (1er escalon) = precio del 2do escalon x factor por material. El porcentaje que se muestra es el ahorro contra la entrada, redondeado hacia abajo a multiplos de 5.
-var ENTRY_SUELTO = {'5x5':{blancoPremium:1.3235,transparente:1.2972,especial:1.3061},'6x6':{blancoPremium:1.3061,transparente:1.3148,especial:1.0571},'8x8':{blancoPremium:1.2898,transparente:1.1973,especial:1.0956},'9x9':{blancoPremium:1.3068,transparente:1.3092,especial:1.1164}};
-function descReal(tbl, top, q){ var d=0; tbl.forEach(function(t){ if(q>=t[0]) d=t[1]; }); if(q>=top) d+=5; return d/100; }
-// Dic 2026: desde la 2da escala el descuento que se muestra baja 5 puntos (20% pasa a 15%, etc.). Para volver atras: SUBE_ESCALA = 0
-var SUBE_ESCALA = 0.05;
-function unitEscala(base, entryTbl, k, d, q, qtys){
-  var f = entryTbl ? (entryTbl[k]!=null ? entryTbl[k] : entryTbl.especial) : 1;
-  if(!SUBE_ESCALA || (entryTbl && q < qtys[1])) return r5(base*(q<qtys[1]?f:1)*(1-d)); // sin entrada (10x7): +5% en todas las escalas
-  var P = r5(base*((1-d) + SUBE_ESCALA*f));
-  if(entryTbl){ var E=r5(base*f), Pold=r5(base*(1-d)); var pf=function(p){ return p>=E ? 0 : Math.floor(((E-p)/E*100)/5)*5; }; var tgt=Math.max(0,pf(Pold)-5); var g=0; while(pf(P)>tgt && g++<20) P+=5; g=0; while(P-5>0 && pf(P)<tgt && g++<20) P-=5; }
-  return P;
-}
-function entryF(tbl, k, q, qtys){ if(q>=qtys[1]) return 1; var f=tbl[k]!=null?tbl[k]:tbl.especial; return f; }
-function pctEntrada(unit, k, q, qtys){ if(q<=qtys[0]) return 0; var E=unit(k,qtys[0]), P=unit(k,q); return P<E ? Math.floor(((E-P)/E*100)/5)*5 : 0; }
+/* ---------- precios base (Dic 2026): el precio de hoy es la base, sin factores apilados ----------
+   Stickers y planchas: USD por m2 por escalon de cantidad. Acrilicos: USD por unidad por medida y escalon. ARS = r5(USD * COT). */
+var PB = {"ac":{"llavero":{"3x3":{"100":0.7453,"150":0.7177,"250":0.6871,"400":0.6595,"600":0.6288,"1000":0.5981},"5x5":{"30":1.7239,"100":1.0674,"300":0.9355,"1000":0.7883},"6x6":{"30":2.3803,"100":1.4693,"300":1.276,"1000":1.0674}},"iman":{"5x5":{"30":1.6871,"100":1.0306,"300":0.8987,"1000":0.7546},"6x6":{"30":2.3435,"100":1.4325,"300":1.2423,"1000":1.0306}},"dije":{"3x3":{"100":0.5889,"150":0.5613,"250":0.5306,"400":0.503,"600":0.4723,"1000":0.4417},"5x5":{"30":1.5705,"100":0.9141,"300":0.7791,"1000":0.6349},"6x6":{"30":2.2269,"100":1.3159,"300":1.1226,"1000":0.9141}},"premio":{"10x10":{"1":23.1288,"5":21.9723,"10":20.8159,"25":19.6595,"50":18.503},"15x21":{"1":58.4018,"5":55.4815,"10":52.5613,"25":49.6411,"50":46.7208}},"posavaso":{"9.5x9.5":{"12":2.046,"36":1.9447,"60":1.8404,"84":1.7392}},"hojaA3":{"A3":{"1":35.4294,"5":35.4294,"10":31.8865}},"cartel3":{"20x30":{"1":20.1165,"5":19.1104},"30x40":{"1":40.2331,"5":38.2208}}},"st":{"suelto":{"5x5":{"blancoPremium":{"100":55.214,"300":42.944,"800":40.49,"1500":38.036},"transparentePremium":{"100":58.895,"300":46.625,"800":45.398,"1500":41.717},"viniloEspecial":{"100":78.527,"300":61.349,"800":60.122,"1500":55.214}},"6x6":{"blancoPremium":{"100":54.533,"300":42.603,"800":41.751,"1500":38.343},"transparentePremium":{"100":60.497,"300":46.864,"800":45.16,"1500":41.751},"viniloEspecial":{"100":68.166,"300":60.497,"800":57.089,"1500":54.533}},"8x8":{"blancoPremium":{"50":42.657,"150":33.55,"400":32.112,"750":30.674},"transparentePremium":{"50":43.615,"150":37.384,"400":34.988,"750":33.55},"viniloEspecial":{"50":60.391,"150":55.598,"400":52.722,"750":50.325},"suncatcher":{"50":69.976,"150":64.225,"400":60.87,"750":57.994}},"9x9":{"blancoPremium":{"50":43.55,"150":34.083,"400":32.189,"750":30.674},"transparentePremium":{"50":48.095,"150":37.491,"400":35.597,"750":33.704},"viniloEspecial":{"50":61.728,"150":55.669,"400":53.018,"750":50.367},"suncatcher":{"50":71.195,"150":64.379,"400":60.97,"750":57.941}}},"plancha":{"10x7":{"blancoPremium":{"200":38.562,"500":36.371,"1000":34.618,"2000":32.865},"transparentePremium":{"200":42.506,"500":40.315,"1000":38.562,"2000":36.371},"viniloEspecial":{"200":63.978,"500":60.911,"1000":58.282,"2000":55.214}},"10x15":{"blancoPremium":{"50":42.944,"100":33.742,"250":32.106,"500":30.47},"transparentePremium":{"50":44.785,"100":37.014,"250":35.173,"500":33.333},"viniloEspecial":{"50":60.531,"100":55.623,"250":52.76,"500":50.102}},"15x21":{"blancoPremium":{"30":43.042,"60":33.693,"150":32.038,"300":30.382},"transparentePremium":{"30":44.892,"60":36.907,"150":35.056,"300":33.206},"viniloEspecial":{"30":60.668,"60":55.409,"150":52.682,"300":49.956}}}}};
+function pbTier(tbl, q){ var ks=Object.keys(tbl).map(Number).sort(function(a,b){return a-b;}); var k=ks[0]; ks.forEach(function(x){ if(q>=x) k=x; }); return tbl[String(k)]; }
+function pbQtys(tbl){ return Object.keys(tbl).map(Number).sort(function(a,b){return a-b;}); }
+var MAT_PB = { blancoPremium:'blancoPremium', transparente:'transparentePremium', especial:'viniloEspecial', suncatcher:'suncatcher' };
 var COL_VINILO = {
   blancoPremium: { label:'Blanco Premium' },
   transparente:  { label:'Transparente Premium' },
   especial:      { label:'Especial' },
   suncatcher:    { label:'Suncatcher' }
 };
-
-/* ---------- datos: planchas ---------- */
-var M2_PLANCHA = {
-  '10x7':  { blancoPremium:33.063*1.10, transparente:36.3693*1.10, especial:55.105*1.10 },
-  '10x15': { blancoPremium:33.063, transparente:36.3693, especial:55.105 },
-  '15x21': { blancoPremium:33.063, transparente:36.3693, especial:55.105 }
-};
-var DIM_PL = { '10x7':[10,7], '10x15':[10,15], '15x21':[15,21] };
-var QTY_PLANCHA = {'10x7':[200,500,1000,2000],'10x15':[50,100,250,500,1000],'15x21':[30,60,150,300,600]};
-var DESC_PLANCHA = {'10x7':[[500,5],[1000,10]],'10x15':[[250,5],[500,10]],'15x21':[[150,5],[300,10]]};
-var TOP_PLANCHA = {'10x7':2000,'10x15':1000,'15x21':600};
-var ENTRY_PLANCHA = {'10x15':{blancoPremium:1.2962,transparente:1.2303,especial:1.0962},'15x21':{blancoPremium:1.3,transparente:1.2326,especial:1.1007}}; // 10x7 sin escalon de entrada
-function discPlancha(q, sz){ return descReal(DESC_PLANCHA[sz], TOP_PLANCHA[sz], q); }
+var AREA_PL = { '10x7':.007, '10x15':.015, '15x21':.0315 };
+function unitSt(prod, sz, k, q){ var a=sz.split('x').map(parseFloat); var area = prod==='suelto' ? (a[0]/100)*(a[0]/100) : AREA_PL[sz]; return r5(pbTier(PB.st[prod][sz][MAT_PB[k]], q)*area*COT); }
+function qtysSt(prod, sz){ return pbQtys(PB.st[prod][sz].blancoPremium); }
+// porcentaje de ahorro contra el 1er escalon, redondeado hacia abajo a multiplos de 5
+function pctEntrada(unit, k, q, qtys){ if(q<=qtys[0]) return 0; var E=unit(k,qtys[0]), P=unit(k,q); return P<E ? Math.floor(((E-P)/E*100)/5)*5 : 0; }
+var DESC_10X7 = [[500,5],[1000,10],[2000,15]];
 
 /* ---------- datos: acrílicos ---------- */
 var BR3  = [{q:100,d:0},{q:150,d:5},{q:250,d:10},{q:400,d:15},{q:600,d:20},{q:1000,d:25}];
-var BR56 = [{q:30,d:0},{q:60,d:5},{q:100,d:10},{q:150,d:15},{q:250,d:20},{q:400,d:25},{q:600,d:30},{q:1000,d:35}];
 var BRPOS = [{q:12,d:0},{q:36,d:5},{q:60,d:10},{q:84,d:15}];
 var BRPRE = [{q:1,d:0},{q:5,d:5},{q:10,d:10},{q:25,d:15},{q:50,d:20}];
-var HOJA_A3_USD = 35.429, BRA3 = [{q:1,d:0},{q:5,d:0},{q:10,d:10}];
+var BRA3 = [{q:1,d:0},{q:5,d:0},{q:10,d:10}];
 var AC = {
-  llavero:  { label:'Llavero', sub:'con cadena metálica', base:389.34, base3:545.076, fijo:.1546545, area:{'3x3':.00108,'5x5':.0025,'6x6':.0036} },
-  iman:     { label:'Imán', sub:'en toda la superficie', base:389.34, fijo:.118965, area:{'5x5':.0025,'6x6':.0036} },
-  dije:     { label:'Dije', sub:'sin accesorio', base:389.34, base3:545.076, fijo:0, area:{'3x3':.00108,'5x5':.0025,'6x6':.0036} },
-  posavaso: { label:'Posavaso', sub:'', fixedUSD:{'9.5x9.5':2.044035} },
-  premio:   { label:'Premio | QR', sub:'', fixedUSD:{'10x10':23.126796,'15x21':58.401} },
-  hojaA3:   { label:'Hoja A3', sub:'', fixedUSD:{'A3':HOJA_A3_USD} }
+  llavero:  { label:'Llavero', sub:'con cadena metálica' },
+  iman:     { label:'Imán', sub:'en toda la superficie' },
+  dije:     { label:'Dije', sub:'sin accesorio' },
+  posavaso: { label:'Posavaso', sub:'' },
+  premio:   { label:'Premio | QR', sub:'' },
+  hojaA3:   { label:'Hoja A3', sub:'' }
 };
 var CARTEL_USD_M2_3MM = 335.265, CARTEL_KIT_USD = 11.8965, CARTEL_AREA = {'20x30':.06,'30x40':.12}, BRCAR = [{q:1,d:0},{q:5,d:5}];
 var BANNER_USD = {rollup:55.214, tensor:42.944}, BRBAN = [{q:1,d:0},{q:5,d:5},{q:10,d:10}];
-function unitAc(prod, sz, d){
-  var p = AC[prod], aj = AJUSTE_LISTA, f = d/100;
-  if(p.fixedUSD) return r5(p.fixedUSD[sz] * (1-f) * aj * COT);
-  var base = p.base;
-  if(sz === '3x3') return r5(p.base3 * (1-f) * p.area[sz] * aj * COT) + (p.fijo ? r5(p.fijo * aj * COT) : 0);
-  return r5((base * (1-f) * p.area[sz] + p.fijo) * aj * COT);
-}
+function unitAc(prod, sz, q){ return r5(pbTier(PB.ac[prod][sz], q)*COT); }
 
 /* ---------- catálogo por pestaña ---------- */
 function brDisc(br){ return function(q){ var d = 0; br.forEach(function(b){ if(q >= b.q) d = b.d; }); return d; }; }
@@ -264,12 +232,12 @@ var TABS = {
     ideas:['Packaging y envíos de emprendimientos','Merch de marca y eventos','Botellas y vidrios (transparente)','Vidrieras y ventanas (suncatcher)','Regalos y souvenirs'],
     groups:(function(){
       return ['5x5','6x6','8x8','9x9'].map(function(sz){
-        var cols = ['blancoPremium','transparente','especial'].concat(M2_STICKER.suncatcher[sz] ? ['suncatcher'] : []);
+        var cols = ['blancoPremium','transparente','especial'].concat(PB.st.suelto[sz].suncatcher ? ['suncatcher'] : []);
         var cm = sz.split('x')[0];
         return { id:sz, label:cm + ' cm', sub:'lado más largo', cols:cols.map(function(k){ return { k:k, label:COL_VINILO[k].label }; }),
-          qtys:QTY_SUELTO[sz], disc:function(q){ return 0; },
-          unit:function(k,q){ var area=(+cm/100)*(+cm/100); var base=r5(M2_STICKER[k][sz]*AJUSTE_LISTA*area*COT); var d=descReal(DESC_SUELTO[sz],TOP_SUELTO[sz],q); return unitEscala(base, ENTRY_SUELTO[sz], k, d, q, QTY_SUELTO[sz]); },
-          pct:function(k,q){ return pctEntrada(this.unit,k,q,QTY_SUELTO[sz]); },
+          qtys:qtysSt('suelto',sz), disc:function(q){ return 0; },
+          unit:function(k,q){ return unitSt('suelto', sz, k, q); },
+          pct:function(k,q){ return pctEntrada(this.unit,k,q,qtysSt('suelto',sz)); },
           title:function(k){ return 'Sticker suelto · ' + COL_VINILO[k].label; } };
       });
     })()
@@ -285,9 +253,9 @@ var TABS = {
     ideas:['Packs de stickers para vender','Papelería, agendas y cuadernos','Kits de bienvenida y regalos empresariales','Merch para eventos'],
     groups:['10x7','10x15','15x21'].map(function(sz){
       return { id:sz, label:sz.replace('x',' × ') + ' cm', sub:'plancha', cols:['blancoPremium','transparente','especial'].map(function(k){ return { k:k, label:COL_VINILO[k].label }; }),
-        qtys:QTY_PLANCHA[sz], disc:function(q){ return discPlancha(q,sz)*100; },
-        unit:function(k,q){ var d=DIM_PL[sz]; var base=r5(M2_PLANCHA[sz][k]*AJUSTE_LISTA*(d[0]/100)*(d[1]/100)*COT); var dd=discPlancha(q,sz); return unitEscala(base, ENTRY_PLANCHA[sz], k, dd, q, QTY_PLANCHA[sz]); },
-        pct:ENTRY_PLANCHA[sz]?function(k,q){ return pctEntrada(this.unit,k,q,QTY_PLANCHA[sz]); }:null,
+        qtys:qtysSt('plancha',sz), disc:function(q){ var d=0; if(sz==='10x7') DESC_10X7.forEach(function(t){ if(q>=t[0]) d=t[1]; }); return d; },
+        unit:function(k,q){ return unitSt('plancha', sz, k, q); },
+        pct:sz==='10x7' ? null : function(k,q){ return pctEntrada(this.unit,k,q,qtysSt('plancha',sz)); },
         title:function(k){ return 'Plancha de stickers · ' + COL_VINILO[k].label; } };
     })
   },
@@ -305,16 +273,19 @@ var TABS = {
     ideas:['Souvenirs y llaveros para eventos','Merch de marca e imanes promocionales','Posavasos para bares y regalos corporativos','Premios y reconocimientos con QR','Dijes y colgantes'],
     groups:[
       { id:'3x3', label:'3 cm', sub:'llavero y dije', prods:['llavero','dije'], sz:'3x3', br:BR3 },
-      { id:'5x5', label:'5 cm', sub:'llavero, imán y dije', prods:['llavero','iman','dije'], sz:'5x5', br:BR56 },
-      { id:'6x6', label:'6 cm', sub:'llavero, imán y dije', prods:['llavero','iman','dije'], sz:'6x6', br:BR56 },
+      { id:'5x5', label:'5 cm', sub:'llavero, imán y dije', prods:['llavero','iman','dije'], sz:'5x5', br:null },
+      { id:'6x6', label:'6 cm', sub:'llavero, imán y dije', prods:['llavero','iman','dije'], sz:'6x6', br:null },
       { id:'pos', label:'Posavaso', sub:'9,5 × 9,5 cm', prods:['posavaso'], sz:'9.5x9.5', br:BRPOS },
       { id:'pre1', label:'Premio | QR', sub:'10 × 10 cm · sin base', prods:['premio'], sz:'10x10', br:BRPRE },
       { id:'pre2', label:'Premio | QR', sub:'15 × 21 cm · con base', prods:['premio'], sz:'15x21', br:BRPRE },
       { id:'a3', label:'Hoja A3', sub:'impresa y cortada láser', prods:['hojaA3'], sz:'A3', br:BRA3 }
     ].map(function(g){
+      var entrada = !g.br;
+      var qs = entrada ? pbQtys(PB.ac[g.prods[0]][g.sz]) : g.br.map(function(b){ return b.q; });
       return { id:g.id, label:g.label, sub:g.sub, cols:g.prods.map(function(k){ return { k:k, label:AC[k].label }; }),
-        qtys:g.br.map(function(b){ return b.q; }), disc:brDisc(g.br),
-        unit:function(k,q){ return unitAc(k, g.sz, brDisc(g.br)(q)); },
+        qtys:qs, disc:entrada ? function(q){ return 0; } : brDisc(g.br),
+        unit:function(k,q){ return unitAc(k, g.sz, q); },
+        pct:entrada ? function(k,q){ return pctEntrada(this.unit,k,q,qs); } : null,
         title:function(k){ return g.id==='a3' ? 'Hoja A3 impresa y cortada láser' : AC[k].label + ' · ' + g.label + (g.sub && g.id.indexOf('pre')===0 ? ' (' + g.sub + ')' : ''); } };
     })
   },
