@@ -620,44 +620,18 @@ const MAT_COL = {
 };
 // USD/m² por material y medida (lista oficial; el ajuste de lista se aplica con AJUSTE_LISTA)
 // Sep 2026 (comparativa competencia): 8-9 cm y planchas +7% en los 3 materiales; Especial 5-6 cm +5%
-const M2_STICKER = {
-  blancoPremium: { "5x5":41.2, "6x6":41.2, "8x8":33.063, "9x9":33.063 },
-  transparente:  { "5x5":45.32, "6x6":45.32, "8x8":36.3693, "9x9":36.3693 },
-  especial:      { "5x5":59.4825, "6x6":59.4825, "8x8":55.105, "9x9":55.105 }
-};
-const M2_PLANCHA = {
-  "10x15": { blancoPremium:33.063, transparente:36.3693, especial:55.105 },
-  "15x21": { blancoPremium:33.063, transparente:36.3693, especial:55.105 }
-};
-const AREA_STICKER = { "5x5":0.0025, "6x6":0.0036, "8x8":0.0064, "9x9":0.0081 };
+// PRECIOS BASE (Dic 2026): el precio de hoy es la base, sin factores apilados. Mismas tablas que el cotizador de Mi Pegatina.
+// Stickers/planchas: USD por m2 por escalon de cantidad. Llaveros/imanes: USD por unidad por medida y escalon. ARS = round5up(USD * COT).
+const PB = {"ac":{"llavero":{"3x3":{"100":0.7453,"150":0.7177,"250":0.6871,"400":0.6595,"600":0.6288,"1000":0.5981},"5x5":{"30":1.7239,"100":1.0674,"300":0.9355,"1000":0.7883},"6x6":{"30":2.3803,"100":1.4693,"300":1.276,"1000":1.0674}},"iman":{"5x5":{"30":1.6871,"100":1.0306,"300":0.8987,"1000":0.7546},"6x6":{"30":2.3435,"100":1.4325,"300":1.2423,"1000":1.0306}},"dije":{"3x3":{"100":0.5889,"150":0.5613,"250":0.5306,"400":0.503,"600":0.4723,"1000":0.4417},"5x5":{"30":1.5705,"100":0.9141,"300":0.7791,"1000":0.6349},"6x6":{"30":2.2269,"100":1.3159,"300":1.1226,"1000":0.9141}},"premio":{"10x10":{"1":23.1288,"5":21.9723,"10":20.8159,"25":19.6595,"50":18.503},"15x21":{"1":58.4018,"5":55.4815,"10":52.5613,"25":49.6411,"50":46.7208}},"posavaso":{"9.5x9.5":{"12":2.046,"36":1.9447,"60":1.8404,"84":1.7392}},"hojaA3":{"A3":{"1":35.4294,"5":35.4294,"10":31.8865}},"cartel3":{"20x30":{"1":20.1165,"5":19.1104},"30x40":{"1":40.2331,"5":38.2208}}},"st":{"suelto":{"5x5":{"blancoPremium":{"100":55.214,"300":42.944,"800":40.49,"1500":38.036},"transparentePremium":{"100":58.895,"300":46.625,"800":45.398,"1500":41.717},"viniloEspecial":{"100":78.527,"300":61.349,"800":60.122,"1500":55.214}},"6x6":{"blancoPremium":{"100":54.533,"300":42.603,"800":41.751,"1500":38.343},"transparentePremium":{"100":60.497,"300":46.864,"800":45.16,"1500":41.751},"viniloEspecial":{"100":68.166,"300":60.497,"800":57.089,"1500":54.533}},"8x8":{"blancoPremium":{"50":42.657,"150":33.55,"400":32.112,"750":30.674},"transparentePremium":{"50":43.615,"150":37.384,"400":34.988,"750":33.55},"viniloEspecial":{"50":60.391,"150":55.598,"400":52.722,"750":50.325},"suncatcher":{"50":69.976,"150":64.225,"400":60.87,"750":57.994}},"9x9":{"blancoPremium":{"50":43.55,"150":34.083,"400":32.189,"750":30.674},"transparentePremium":{"50":48.095,"150":37.491,"400":35.597,"750":33.704},"viniloEspecial":{"50":61.728,"150":55.669,"400":53.018,"750":50.367},"suncatcher":{"50":71.195,"150":64.379,"400":60.97,"750":57.941}}},"plancha":{"10x7":{"blancoPremium":{"200":38.562,"500":36.371,"1000":34.618,"2000":32.865},"transparentePremium":{"200":42.506,"500":40.315,"1000":38.562,"2000":36.371},"viniloEspecial":{"200":63.978,"500":60.911,"1000":58.282,"2000":55.214}},"10x15":{"blancoPremium":{"50":42.944,"100":33.742,"250":32.106,"500":30.47},"transparentePremium":{"50":44.785,"100":37.014,"250":35.173,"500":33.333},"viniloEspecial":{"50":60.531,"100":55.623,"250":52.76,"500":50.102}},"15x21":{"blancoPremium":{"30":43.042,"60":33.693,"150":32.038,"300":30.382},"transparentePremium":{"30":44.892,"60":36.907,"150":35.056,"300":33.206},"viniloEspecial":{"30":60.668,"60":55.409,"150":52.682,"300":49.956}}}}};
+function pbTier(tbl, q){ var ks=Object.keys(tbl).map(Number).sort(function(a,b){return a-b;}); var k=ks[0]; ks.forEach(function(x){ if(q>=x) k=x; }); return tbl[String(k)]; }
+const COL_PB = { blancoPremium:'blancoPremium', transparente:'transparentePremium', especial:'viniloEspecial' };
 const AREA_PLANCHA = { "10x15":0.015, "15x21":0.0315 };
-// Escala de cantidades (misma que el cotizador de Mi Pegatina, Nov 2026). Acá NO existe el último tramo (consulta mayorista):
-// el desplegable termina en el escalón anterior. 'entry' = escalón de entrada: precio del 2do escalón x factor por material.
+// Cantidades del desplegable = escalas del cotizador sin el ultimo tramo (consulta mayorista).
 const TR = {
-  suelto: {
-    "5x5": { qtys:[100,200,400,800,1500], desc:[[400,5],[800,10],[1500,15]], entry:{ blancoPremium:1.3235, transparente:1.2972, especial:1.3061 } },
-    "6x6": { qtys:[100,200,400,800,1500], desc:[[400,5],[800,10],[1500,15]], entry:{ blancoPremium:1.3061, transparente:1.3148, especial:1.0571 } },
-    "8x8": { qtys:[50,100,200,400,750],   desc:[[200,5],[400,10],[750,15]],  entry:{ blancoPremium:1.2898, transparente:1.1973, especial:1.0956 } },
-    "9x9": { qtys:[50,100,200,400,750],   desc:[[200,5],[400,10],[750,15]],  entry:{ blancoPremium:1.3068, transparente:1.3092, especial:1.1164 } }
-  },
-  plancha: {
-    "10x15": { qtys:[50,100,250,500], desc:[[250,5],[500,10]], entry:{ blancoPremium:1.2962, transparente:1.2303, especial:1.0962 } },
-    "15x21": { qtys:[30,60,150,300],  desc:[[150,5],[300,10]], entry:{ blancoPremium:1.3, transparente:1.2326, especial:1.1007 } }
-  },
-  acril: { qtys:[30,60,100,150,250,400,600], desc:[[60,5],[100,10],[150,15],[250,20],[400,25],[600,30]] }
+  suelto: { "5x5":{qtys:[100,300,800]}, "6x6":{qtys:[100,300,800]}, "8x8":{qtys:[50,150,400]}, "9x9":{qtys:[50,150,400]} },
+  plancha: { "10x15":{qtys:[50,100,250]}, "15x21":{qtys:[30,60,150]} },
+  acril: { qtys:[30,100,300] }
 };
-function descReal(tr, qty){ var d=0; tr.desc.forEach(function(t){ if(qty>=t[0]) d=t[1]; }); return d/100; }
-// Dic 2026: desde la 2da escala el descuento que se muestra baja 5 puntos. Para volver atras: SUBE_ESCALA = 0
-var SUBE_ESCALA = 0.05;
-function unitEscala(uBase, tr, col, qty){
-  var d = descReal(tr, qty), f = tr.entry ? (tr.entry[col]!=null ? tr.entry[col] : tr.entry.especial) : 1;
-  if(!SUBE_ESCALA || (tr.entry && qty < tr.qtys[1])) return round5up(uBase * entryF(tr, col, qty) * (1-d));
-  var P = round5up(uBase*((1-d) + SUBE_ESCALA*f));
-  if(tr.entry){ var E=round5up(uBase*f), Pold=round5up(uBase*(1-d)); var pf=function(p){ return p>=E ? 0 : Math.floor(((E-p)/E*100)/5)*5; }; var tgt=Math.max(0,pf(Pold)-5); var g=0; while(pf(P)>tgt && g++<20) P+=5; g=0; while(P-5>0 && pf(P)<tgt && g++<20) P-=5; }
-  return P;
-}
-function entryF(tr, col, qty){ if(!tr.entry || qty>=tr.qtys[1]) return 1; return tr.entry[col]!=null ? tr.entry[col] : tr.entry.especial; }
-
 const PRODUCTOS = {
   stickers: {
     label: "Stickers sueltos",
@@ -674,9 +648,7 @@ const PRODUCTOS = {
       const col = MAT_COL[mat];
       // Misma fórmula que el cotizador público (mismo round5up corregido, mismo AJUSTE_LISTA)
       const areaCalc = (parseFloat(sz)/100)*(parseFloat(sz)/100);
-      const uBase = round5up(M2_STICKER[col][sz] * AJUSTE_LISTA * areaCalc * COT);
-      const tr = TR.suelto[sz];
-      return unitEscala(uBase, tr, col, qty);
+      return round5up(pbTier(PB.st.suelto[sz][COL_PB[col]], qty) * areaCalc * COT);
     }
   },
   plancha: {
@@ -692,9 +664,7 @@ const PRODUCTOS = {
     sizes: { "10x15":1, "15x21":1 },
     unit(mat, sz, qty){
       const col = MAT_COL[mat];
-      const uBase = round5up(M2_PLANCHA[sz][col] * AJUSTE_LISTA * AREA_PLANCHA[sz] * COT);
-      const tr = TR.plancha[sz];
-      return unitEscala(uBase, tr, col, qty);
+      return round5up(pbTier(PB.st.plancha[sz][COL_PB[col]], qty) * AREA_PLANCHA[sz] * COT);
     }
   },
   llaveros: {
@@ -704,9 +674,7 @@ const PRODUCTOS = {
     fijo: 0.1546545,
     sizes: { "5x5":0.0025, "6x6":0.0036 },
     unit(mat, sz, qty){
-      const disc = descReal(TR.acril, qty) * 100;
-      const uU = 389.34 * (1-disc/100) * this.sizes[sz] + this.fijo;
-      return round5up(uU * AJUSTE_LISTA * COT);
+      return round5up(pbTier(PB.ac.llavero[sz], qty) * COT);
     }
   },
   imanes: {
@@ -716,9 +684,7 @@ const PRODUCTOS = {
     fijo: 0.118965,
     sizes: { "5x5":0.0025, "6x6":0.0036 },
     unit(mat, sz, qty){
-      const disc = descReal(TR.acril, qty) * 100;
-      const uU = 389.34 * (1-disc/100) * this.sizes[sz] + this.fijo;
-      return round5up(uU * AJUSTE_LISTA * COT);
+      return round5up(pbTier(PB.ac.iman[sz], qty) * COT);
     }
   }
 };
