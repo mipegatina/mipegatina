@@ -426,13 +426,22 @@ function buildFields(){
 }
 
 // ===== CÁLCULO =====
+// Dic 2026: desde la 2da escala (stickers sueltos y planchas) el descuento visible baja 5 puntos. Para volver atras: SUBE_ESCALA = 0
+const SUBE_ESCALA = 0.05;
 function calc(t,st,q){
  const r=rate(), tr=t.tramo(st.m,st.s), dReal=descFor(q,tr);
  const en=tr.entry&&tr.entry[st.m]!=null?tr.entry[st.m]:null;
  const ef=(en&&q<tr.qtys[1])?en:1;
  const ex=t.pk?t.pk(st.s,st.x,r):0;
- const uA=t.unit(st.m,st.s,r,dReal,st.x,ef);
+ let uA=t.unit(st.m,st.s,r,dReal,st.x,ef);
  let base=t.unit(st.m,st.s,r,0,st.x), d=dReal;
+ const _sube=SUBE_ESCALA>0 && (t.id==='sueltos'||t.id==='planchas') && (q>=tr.qtys[1] || !en);
+ if(_sube){
+  const b0=base-ex, f=en||1;
+  let P=round5up(b0*((1-dReal/100)+SUBE_ESCALA*f));
+  if(en){ const E=round5up(b0*f), Pold=round5up(b0*(1-dReal/100)); const pf=p=>p>=E?0:Math.floor(((E-p)/E*100)/5)*5; const tgt=Math.max(0,pf(Pold)-5); let g=0; while(pf(P)>tgt&&g++<20) P+=5; g=0; while(P-5>0&&pf(P)<tgt&&g++<20) P-=5; }
+  uA=P+ex;
+ }
  if(en){ // el cliente ve el ahorro contra el escalon de entrada, redondeado hacia abajo a multiplo de 5
   base=t.unit(st.m,st.s,r,0,st.x,en);
   const E=base-ex, P=uA-ex; d=(q>tr.qtys[0]&&P<E)?Math.floor(((E-P)/E*100)/5)*5:0;
