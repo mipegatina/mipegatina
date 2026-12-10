@@ -2209,19 +2209,35 @@ function precioUnitarioPliego(matKey, sz){
 
 // ===== PRECIO UNITARIO EN ARS — funcion pura, la usan el cotizador y MIPI =====
 // Mismo redondeo en los dos canales: round5up SIEMPRE despues del descuento.
+// Dic 2026: stickers sueltos y planchas, desde la 2da escala: -5 puntos de descuento visible (20% pasa a 15%, etc.). Sin escalon de entrada (plancha 10x7): +5% en todas las escalas, el % visible no cambia. Para volver atras: SUBE_ESCALA = 0
+const SUBE_ESCALA = 0.05;
+function sube5(cat, producto, tr, qty){ return SUBE_ESCALA>0 && cat==='stickers' && (producto==='suelto'||producto==='plancha') && !!tr && tr.qtys && tr.qtys.length>1 && (qty>=tr.qtys[1] || !tr.entry); }
+// Con escalon de entrada: ajusta de a $5 para que el % que se muestra baje EXACTO 5 puntos (sin saltos de 10 ni de 0 por el redondeo)
+function sube5Fix(uA, d, up, tr, matKey, P){
+  if(!up || !tr || !tr.entry) return P;
+  const f = (tr.entry.f[matKey] != null) ? tr.entry.f[matKey] : 1;
+  const E = round5up(uA*f), Pold = round5up(uA*(1-d));
+  const pf = (p)=> p>=E ? 0 : Math.floor(((E-p)/E*100)/5)*5;
+  const tgt = Math.max(0, pf(Pold)-5);
+  let g=0; while(pf(P)>tgt && g++<20) P+=5;
+  g=0; while(P-5>0 && pf(P)<tgt && g++<20) P-=5;
+  return P;
+}
 function precioUnitarioARS(cat, producto, matKey, sz, qty){
   const _tr = tramoFor(cat, producto, matKey, sz);
   const dPct = descFor(qty, _tr);
   const d = dPct/100;
   // Escalon de entrada (stickers): precio del 2do escalon x factor por material
   const _ef = (_tr && _tr.entry && qty < _tr.qtys[1]) ? ((_tr.entry.f[matKey] != null) ? _tr.entry.f[matKey] : 1) : 1;
+  // Dic 2026: desde la 2da escala el descuento que se muestra baja 5 puntos (sube el precio en 5% del precio de la 1ra escala)
+  const _up = sube5(cat, producto, _tr, qty) ? SUBE_ESCALA * ((_tr.entry && _tr.entry.f[matKey] != null) ? _tr.entry.f[matKey] : 1) : 0;
   if(cat === 'stickers' && producto === 'suelto'){
     const uA = precioUnitarioPliego(matKey, sz);
-    if(uA != null) return { uA: round5up(uA*_ef*(1-d)), dPct };
+    if(uA != null) return { uA: sube5Fix(uA, d, _up, _tr, matKey, round5up(uA*(_ef*(1-d) + _up))), dPct };
   }
   if(cat === 'stickers' && producto === 'plancha'){
     const uA = precioUnitarioPlancha(matKey, sz);
-    if(uA != null) return { uA: round5up(uA*_ef*(1-d)), dPct };
+    if(uA != null) return { uA: sube5Fix(uA, d, _up, _tr, matKey, round5up(uA*(_ef*(1-d) + _up))), dPct };
   }
   if(cat === 'acrilicos'){
     const m = materialesAcrilico[matKey];
