@@ -98,6 +98,9 @@ td.q{font-weight:800}
   .calc-grid{grid-template-columns:1fr}
   .brand span{display:none}
   th,td{padding:11px 11px}
+  #p-carteles table,#p-banners table{min-width:0}
+  #p-carteles td .save,#p-banners td .save{display:block;width:max-content;margin:3px 0 0 auto}
+  #p-carteles th,#p-carteles td,#p-banners th,#p-banners td{padding-left:8px;padding-right:10px}
   .res .u{font-size:1.6rem}
 }
 </style>
@@ -113,7 +116,7 @@ td.q{font-weight:800}
 
   <div class="hero">
     <h1>Lista de precios</h1>
-    <p>Stickers, planchas y acrílicos impresos en nuestro taller de Buenos Aires. Elegí el producto, mirá el precio por unidad según la cantidad y armá tu pedido.</p>
+    <p>Stickers, planchas, acrílicos, carteles y banners impresos en nuestro taller de Buenos Aires. Elegí el producto, mirá el precio por unidad según la cantidad y armá tu pedido.</p>
     <div class="chips">
       <span class="chip">Precios <b>sin IVA</b> · por unidad</span>
       <span class="chip">Producción en <b>5 días hábiles</b></span>
@@ -125,6 +128,8 @@ td.q{font-weight:800}
     <button class="tab on" data-t="sueltos">Stickers sueltos</button>
     <button class="tab" data-t="planchas">Planchas de stickers</button>
     <button class="tab" data-t="acrilicos">Acrílicos</button>
+    <button class="tab" data-t="carteles">Carteles acrílicos</button>
+    <button class="tab" data-t="banners">Banners</button>
   </div>
 
   <div id="panels"></div>
@@ -224,13 +229,17 @@ var BR3  = [{q:100,d:0},{q:150,d:5},{q:250,d:10},{q:400,d:15},{q:600,d:20},{q:10
 var BR56 = [{q:30,d:0},{q:60,d:5},{q:100,d:10},{q:150,d:15},{q:250,d:20},{q:400,d:25},{q:600,d:30},{q:1000,d:35}];
 var BRPOS = [{q:12,d:0},{q:36,d:5},{q:60,d:10},{q:84,d:15}];
 var BRPRE = [{q:1,d:0},{q:5,d:5},{q:10,d:10},{q:25,d:15},{q:50,d:20}];
+var HOJA_A3_USD = 35.429, BRA3 = [{q:1,d:0},{q:5,d:0},{q:10,d:10}];
 var AC = {
   llavero:  { label:'Llavero', sub:'con cadena metálica', base:389.34, base3:545.076, fijo:.1546545, area:{'3x3':.00108,'5x5':.0025,'6x6':.0036} },
   iman:     { label:'Imán', sub:'en toda la superficie', base:389.34, fijo:.118965, area:{'5x5':.0025,'6x6':.0036} },
   dije:     { label:'Dije', sub:'sin accesorio', base:389.34, base3:545.076, fijo:0, area:{'3x3':.00108,'5x5':.0025,'6x6':.0036} },
   posavaso: { label:'Posavaso', sub:'', fixedUSD:{'9.5x9.5':2.044035} },
-  premio:   { label:'Premio | QR', sub:'', fixedUSD:{'10x10':23.126796,'15x21':58.401} }
+  premio:   { label:'Premio | QR', sub:'', fixedUSD:{'10x10':23.126796,'15x21':58.401} },
+  hojaA3:   { label:'Hoja A3', sub:'', fixedUSD:{'A3':HOJA_A3_USD} }
 };
+var CARTEL_USD_M2_3MM = 335.265, CARTEL_KIT_USD = 11.8965, CARTEL_AREA = {'20x30':.06,'30x40':.12}, BRCAR = [{q:1,d:0},{q:5,d:5}];
+var BANNER_USD = {rollup:55.214, tensor:42.944}, BRBAN = [{q:1,d:0},{q:5,d:5},{q:10,d:10}];
 function unitAc(prod, sz, d){
   var p = AC[prod], aj = AJUSTE_LISTA, f = d/100;
   if(p.fixedUSD) return r5(p.fixedUSD[sz] * (1-f) * aj * COT);
@@ -289,7 +298,8 @@ var TABS = {
       { h:'Imán', p:'Acrílico con imán en toda la superficie. Para heladera, pizarras y góndolas.', acab:'Impresión UV directa, acabado premium.' },
       { h:'Dije', p:'Acrílico impreso sin accesorio, listo para colgar, pegar o armar tu propio producto.', acab:'Impresión UV directa, acabado premium.' },
       { h:'Posavaso', p:'9,5 × 9,5 cm, espesor de 2 mm, sin base antideslizante.', acab:'Impresión UV a todo color.' },
-      { h:'Premio | QR', p:'Acrílico macizo con impresión UV directa. 10 × 10 cm sin base, 15 × 21 cm con base acrílica.', acab:'Impresión UV directa, acabado premium.' }
+      { h:'Premio | QR', p:'Acrílico macizo con impresión UV directa. 10 × 10 cm sin base, 15 × 21 cm con base acrílica.', acab:'Impresión UV directa, acabado premium.' },
+      { h:'Hoja A3 impresa y cortada láser', p:'Una hoja A3 con tus diseños impresos y cortados a láser. Archivo .ai obligatorio, con capas de corte, print y blanco.', acab:'1 cm de margen perimetral, 3 mm entre cortes, corte mínimo 3 cm.' }
     ],
     dur:'<b>Durabilidad:</b> impresión UV directa sobre acrílico en nuestra Mimaki de cama plana: colores vibrantes, acabado premium y durabilidad superior.',
     ideas:['Souvenirs y llaveros para eventos','Merch de marca e imanes promocionales','Posavasos para bares y regalos corporativos','Premios y reconocimientos con QR','Dijes y colgantes'],
@@ -299,13 +309,43 @@ var TABS = {
       { id:'6x6', label:'6 cm', sub:'llavero, imán y dije', prods:['llavero','iman','dije'], sz:'6x6', br:BR56 },
       { id:'pos', label:'Posavaso', sub:'9,5 × 9,5 cm', prods:['posavaso'], sz:'9.5x9.5', br:BRPOS },
       { id:'pre1', label:'Premio | QR', sub:'10 × 10 cm · sin base', prods:['premio'], sz:'10x10', br:BRPRE },
-      { id:'pre2', label:'Premio | QR', sub:'15 × 21 cm · con base', prods:['premio'], sz:'15x21', br:BRPRE }
+      { id:'pre2', label:'Premio | QR', sub:'15 × 21 cm · con base', prods:['premio'], sz:'15x21', br:BRPRE },
+      { id:'a3', label:'Hoja A3', sub:'impresa y cortada láser', prods:['hojaA3'], sz:'A3', br:BRA3 }
     ].map(function(g){
       return { id:g.id, label:g.label, sub:g.sub, cols:g.prods.map(function(k){ return { k:k, label:AC[k].label }; }),
         qtys:g.br.map(function(b){ return b.q; }), disc:brDisc(g.br),
         unit:function(k,q){ return unitAc(k, g.sz, brDisc(g.br)(q)); },
-        title:function(k){ return AC[k].label + ' · ' + g.label + (g.sub && g.id.indexOf('pre')===0 ? ' (' + g.sub + ')' : ''); } };
+        title:function(k){ return g.id==='a3' ? 'Hoja A3 impresa y cortada láser' : AC[k].label + ' · ' + g.label + (g.sub && g.id.indexOf('pre')===0 ? ' (' + g.sub + ')' : ''); } };
     })
+  },
+  carteles: {
+    unit:'cartel', title:'Medida',
+    mats: [
+      { h:'Cartel acrílico 3 mm', p:'Acrílico de 3 mm de espesor con impresión UV directa a todo color. Para locales, oficinas, señalética y frentes.', acab:'Impresión UV directa, acabado premium.' }
+    ],
+    dur:'<b>Sujeción:</b> el precio es del cartel solo. Podés sumar kit de separadores y embellecedores por ' + money(r5(CARTEL_KIT_USD*AJUSTE_LISTA*COT)) + ' por cartel (sin IVA, sin descuento por cantidad); también podemos hacerlo bifaz sin cargo. Consultanos otras medidas.',
+    ideas:['Carteles de local y oficina','Señalética y numeración','Placas de reconocimiento','Frentes y vidrieras'],
+    groups:[
+      { id:'car', label:'Cartel 3 mm', sub:'20 × 30 y 30 × 40 cm', cols:[{k:'20x30',label:'20 × 30 cm'},{k:'30x40',label:'30 × 40 cm'}],
+        qtys:BRCAR.map(function(b){ return b.q; }), disc:brDisc(BRCAR), pct:function(k,q){ return brDisc(BRCAR)(q); },
+        unit:function(k,q){ var f=brDisc(BRCAR)(q)/100; return r5(CARTEL_USD_M2_3MM*(1-f)*CARTEL_AREA[k]*AJUSTE_LISTA*COT); },
+        title:function(k){ return 'Cartel acrílico 3 mm · ' + k.replace('x',' × ') + ' cm'; } }
+    ]
+  },
+  banners: {
+    unit:'banner', title:'Banner',
+    mats: [
+      { h:'Roll-up', p:'Estructura enrollable de aluminio con bolso e impresión full color. 85 × 200 cm.', acab:'Estructura, bolso e impresión incluidos.' },
+      { h:'Doble tensor', p:'Estructura doble tensor con bolso e impresión full color. 90 × 190 cm.', acab:'Estructura, bolso e impresión incluidos.' }
+    ],
+    dur:'<b>Incluye:</b> estructura, bolso de transporte e impresión full color. El precio es por banner completo.',
+    ideas:['Stands y ferias','Eventos y activaciones','Locales y vidrieras','Presentaciones y congresos'],
+    groups:[
+      { id:'ban', label:'Banner con estructura', sub:'roll-up o doble tensor', cols:[{k:'rollup',label:'Roll-up'},{k:'tensor',label:'Doble tensor'}],
+        qtys:BRBAN.map(function(b){ return b.q; }), disc:brDisc(BRBAN), pct:function(k,q){ return brDisc(BRBAN)(q); },
+        unit:function(k,q){ var f=brDisc(BRBAN)(q)/100; return r5(BANNER_USD[k]*(1-f)*AJUSTE_LISTA*COT); },
+        title:function(k){ return k==='rollup' ? 'Banner roll-up 85 × 200 cm' : 'Banner doble tensor 90 × 190 cm'; } }
+    ]
   }
 };
 
