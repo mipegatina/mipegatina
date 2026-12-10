@@ -647,6 +647,15 @@ const TR = {
   acril: { qtys:[30,60,100,150,250,400,600], desc:[[60,5],[100,10],[150,15],[250,20],[400,25],[600,30]] }
 };
 function descReal(tr, qty){ var d=0; tr.desc.forEach(function(t){ if(qty>=t[0]) d=t[1]; }); return d/100; }
+// Dic 2026: desde la 2da escala el descuento que se muestra baja 5 puntos. Para volver atras: SUBE_ESCALA = 0
+var SUBE_ESCALA = 0.05;
+function unitEscala(uBase, tr, col, qty){
+  var d = descReal(tr, qty), f = tr.entry ? (tr.entry[col]!=null ? tr.entry[col] : tr.entry.especial) : 1;
+  if(!SUBE_ESCALA || (tr.entry && qty < tr.qtys[1])) return round5up(uBase * entryF(tr, col, qty) * (1-d));
+  var P = round5up(uBase*((1-d) + SUBE_ESCALA*f));
+  if(tr.entry){ var E=round5up(uBase*f), Pold=round5up(uBase*(1-d)); var pf=function(p){ return p>=E ? 0 : Math.floor(((E-p)/E*100)/5)*5; }; var tgt=Math.max(0,pf(Pold)-5); var g=0; while(pf(P)>tgt && g++<20) P+=5; g=0; while(P-5>0 && pf(P)<tgt && g++<20) P-=5; }
+  return P;
+}
 function entryF(tr, col, qty){ if(!tr.entry || qty>=tr.qtys[1]) return 1; return tr.entry[col]!=null ? tr.entry[col] : tr.entry.especial; }
 
 const PRODUCTOS = {
@@ -666,8 +675,8 @@ const PRODUCTOS = {
       // Misma fórmula que el cotizador público (mismo round5up corregido, mismo AJUSTE_LISTA)
       const areaCalc = (parseFloat(sz)/100)*(parseFloat(sz)/100);
       const uBase = round5up(M2_STICKER[col][sz] * AJUSTE_LISTA * areaCalc * COT);
-      const tr = TR.suelto[sz], d = descReal(tr, qty);
-      return round5up(uBase * entryF(tr, col, qty) * (1-d));
+      const tr = TR.suelto[sz];
+      return unitEscala(uBase, tr, col, qty);
     }
   },
   plancha: {
@@ -684,8 +693,8 @@ const PRODUCTOS = {
     unit(mat, sz, qty){
       const col = MAT_COL[mat];
       const uBase = round5up(M2_PLANCHA[sz][col] * AJUSTE_LISTA * AREA_PLANCHA[sz] * COT);
-      const tr = TR.plancha[sz], d = descReal(tr, qty);
-      return round5up(uBase * entryF(tr, col, qty) * (1-d));
+      const tr = TR.plancha[sz];
+      return unitEscala(uBase, tr, col, qty);
     }
   },
   llaveros: {
