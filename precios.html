@@ -196,7 +196,7 @@ var AREA_PL = { '10x7':.007, '10x15':.015, '15x21':.0315 };
 function unitSt(prod, sz, k, q){ var a=sz.split('x').map(parseFloat); var area = prod==='suelto' ? (a[0]/100)*(a[0]/100) : AREA_PL[sz]; return r5(pbTier(PB.st[prod][sz][MAT_PB[k]], q)*area*COT); }
 function qtysSt(prod, sz){ return pbQtys(PB.st[prod][sz].blancoPremium); }
 // porcentaje de ahorro contra el 1er escalon, redondeado hacia abajo a multiplos de 5
-function pctEntrada(unit, k, q, qtys){ if(q<=qtys[0]) return 0; var E=unit(k,qtys[0]), P=unit(k,q); return P<E ? Math.floor(((E-P)/E*100)/5)*5 : 0; }
+function pctEntrada(unit, k, q, qtys){ if(q<=qtys[0]) return 0; var E=unit(k,qtys[0]), P=unit(k,q); return P<E ? Math.round(((E-P)/E*100)/5)*5 : 0; }
 var DESC_10X7 = [[500,5],[1000,10],[2000,15]];
 
 /* ---------- datos: acrílicos ---------- */
