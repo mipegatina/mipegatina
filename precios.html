@@ -145,6 +145,7 @@ tbody tr:hover{background:rgba(var(--g),.07)}
 .cond>div:hover{box-shadow:0 8px 24px rgba(var(--g),.15)}
 .cond li::before{background:rgb(var(--g))}
 @media(max-width:700px){.res .u{font-size:2rem}.res .t{font-size:1.45rem}}
+#p-banners .res{margin-top:0;padding-top:0;border-top:0}
 </style>
 </head>
 <body>
@@ -171,7 +172,7 @@ tbody tr:hover{background:rgba(var(--g),.07)}
     <button class="tab" data-t="planchas">Planchas de stickers</button>
     <button class="tab" data-t="acrilicos">Acrílicos</button>
     <button class="tab" data-t="carteles">Carteles acrílicos</button>
-    <button class="tab" data-t="banners">Banners</button>
+    <button class="tab" data-t="banners">Banner roll-up</button>
   </div>
 
   <div id="panels"></div>
@@ -255,7 +256,7 @@ var AC = {
   hojaA3:   { label:'Hoja A3', sub:'' }
 };
 var CARTEL_USD_M2_3MM = 335.265, CARTEL_KIT_USD = 11.8965, CARTEL_AREA = {'20x30':.06,'30x40':.12}, BRCAR = [{q:1,d:0},{q:5,d:5}];
-var BANNER_USD = {rollup:55.214, tensor:42.944}, BRBAN = [{q:1,d:0},{q:5,d:5},{q:10,d:10}];
+var BANNER_USD = {rollup:50.30675}, BRBAN = [{q:1,d:0}]; // Dic 2026: solo roll-up, USD 50,30675 = $82.000 a dólar 1630, se compra de a 1 (el doble tensor quedó oculto)
 function unitAc(prod, sz, q){ return r5(pbTier(PB.ac[prod][sz], q)*COT); }
 
 /* ---------- catálogo por pestaña ---------- */
@@ -347,17 +348,17 @@ var TABS = {
   },
   banners: {
     unit:'banner', title:'Banner',
+    single:true,
     mats: [
-      { h:'Roll-up', p:'Estructura enrollable de aluminio con bolso e impresión full color. 85 × 200 cm.', acab:'Estructura, bolso e impresión incluidos.' },
-      { h:'Doble tensor', p:'Estructura doble tensor con bolso e impresión full color. 90 × 190 cm.', acab:'Estructura, bolso e impresión incluidos.' }
+      { h:'Roll-up', p:'Estructura enrollable de aluminio con bolso e impresión full color. 80 × 200 cm.', acab:'Estructura, bolso e impresión incluidos.' }
     ],
-    dur:'<b>Incluye:</b> estructura, bolso de transporte e impresión full color. El precio es por banner completo.',
+    dur:'<b>Incluye:</b> estructura, bolso de transporte e impresión full color. El precio es por banner completo y se compra de a uno.',
     ideas:['Stands y ferias','Eventos y activaciones','Locales y vidrieras','Presentaciones y congresos'],
     groups:[
-      { id:'ban', label:'Banner con estructura', sub:'roll-up o doble tensor', cols:[{k:'rollup',label:'Roll-up'},{k:'tensor',label:'Doble tensor'}],
+      { id:'ban', label:'Banner con estructura', sub:'roll-up 80 × 200 cm', cols:[{k:'rollup',label:'Roll-up'}],
         qtys:BRBAN.map(function(b){ return b.q; }), disc:brDisc(BRBAN), pct:function(k,q){ return brDisc(BRBAN)(q); },
         unit:function(k,q){ var f=brDisc(BRBAN)(q)/100; return r5(BANNER_USD[k]*(1-f)*AJUSTE_LISTA*COT); },
-        title:function(k){ return k==='rollup' ? 'Banner roll-up 85 × 200 cm' : 'Banner doble tensor 90 × 190 cm'; } }
+        title:function(k){ return 'Banner roll-up 80 × 200 cm'; } }
     ]
   }
 };
@@ -376,7 +377,22 @@ function mailLink(tab, g, col, qty, unit){
   return 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
 }
 
+function buildSingle(tab){
+  var T = TABS[tab], g = T.groups[0], c = g.cols[0], u = g.unit(c.k, 1);
+  var el = document.createElement('div'); el.className = 'panel'; el.id = 'p-' + tab;
+  el.innerHTML =
+    '<div class="lbl">Producto</div><div class="mats">' + T.mats.map(function(m){
+      return '<div class="mat"><h3>' + m.h + '</h3><p>' + m.p + '</p><dl><dt>Incluye</dt><dd>' + m.acab + '</dd></dl></div>'; }).join('') + '</div>' +
+    '<div class="dur">' + T.dur + '</div>' +
+    '<div class="lbl">Precio</div>' +
+    '<div class="calc"><div class="res"><div><small>Precio por banner · sin IVA</small><div class="u">' + money(u) + '</div></div>' +
+    '<a class="btn" href="' + mailLink(tab, g, c, 1, u).replace(/"/g,'&quot;') + '">Pedir este presupuesto</a></div></div>' +
+    '<div class="lbl">Ideas de uso</div><div class="ideas">' + T.ideas.map(function(i){ return '<span class="idea">' + i + '</span>'; }).join('') + '</div>';
+  $('panels').appendChild(el);
+}
+
 function build(tab){
+  if(TABS[tab].single) return buildSingle(tab);
   var T = TABS[tab], st = state[tab] = { g:0, c:0, q:T.groups[0].qtys[0] };
   var el = document.createElement('div'); el.className = 'panel' + (tab==='sueltos' ? ' on' : ''); el.id = 'p-' + tab;
   el.innerHTML =
