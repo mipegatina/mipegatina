@@ -335,9 +335,9 @@ cartel3:{label:'Cartel acrílico 3 mm',sub:'Acrílico de 3 mm · impresión dire
 const CARTEL_AREA = {'20x30':.06,'30x40':.12};
 // ---- PACKAGING PLANCHAS (Oct 2026): extra FIJO en pesos por plancha = cartón (hoja A3 a $1.800 / piezas por hoja) + $250 de bolsa y mano de obra. No lleva descuento por cantidad. La 10x7 no tiene packaging.
 const PACK_PL = {'10x15':{superior:0.2398},'15x21':{superior:0.2776}}; // USD por plancha (sigue el dólar de la lista; a $1.630 = 390/450 ARS; -10% el 19/11/2026)
-// ---- ROLL-UP BANNER (Nov 2026): reemplaza a Merch. Precio fijo en USD; incluye estructura, bolso e impresión; una sola medida 80 × 200 cm ----
+// ---- ROLL-UP BANNER (Nov 2026): reemplaza a Merch. Precio fijo en USD; incluye estructura, bolso e impresión; una sola medida 85 × 200 cm ----
 const MERCHP = {
-rollup:{label:'Roll-up',sub:'Estructura enrollable, bolso e impresión full color incluidos · 80 × 200 cm',usd:50.30675}
+rollup:{label:'Roll-up',sub:'Estructura enrollable, bolso e impresión full color incluidos · 85 × 200 cm',usd:50.30675}
 };
 // Dic 2026: solo Roll-up, USD 50,30675 = $82.000 a dólar 1630; se compra de a 1. Doble tensor OCULTO (usd 42.944 = $70.000): para reactivarlo volver a agregarlo acá y en TRAMOS.
 // Merch (oct 2026) OCULTO desde nov 2026: libreta usd 4.1738 (mín. 20 u) y lapicera usd 0.4234 (mín. 120 u); sus tramos siguen en TRAMOS.
@@ -405,7 +405,7 @@ const TABS = [
  tramo:(m)=>TRAMOS[m].unico,
  area:()=>null,
  unit(m,s,rate,d){ return round5up(MERCHP[m].usd*(1-d/100)*AJUSTE_LISTA*rate); },
- note:()=>'Incluye estructura, bolso e impresión full color. Roll-up 80 × 200 cm. Se vende de a 1 unidad, sin descuento por cantidad.'}
+ note:()=>'Incluye estructura, bolso e impresión full color. Roll-up 85 × 200 cm. Se vende de a 1 unidad, sin descuento por cantidad.'}
 ];
 
 // ===== ESTADO =====
