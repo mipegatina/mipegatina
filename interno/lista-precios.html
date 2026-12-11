@@ -445,7 +445,7 @@ function calc(t,st,q){
   const ex=t.pk?t.pk(st.s,st.x,r):0;
   const P=round5up(pbTier(pb.tbl,q)*pb.mult*r), E=round5up(pbTier(pb.tbl,tr.qtys[0])*pb.mult*r);
   let d;
-  if(tr.entry){ d=(q>tr.qtys[0]&&P<E)?Math.floor(((E-P)/E*100)/5)*5:0; } // ahorro contra el 1er escalon, hacia abajo a multiplo de 5
+  if(tr.entry){ d=(q>tr.qtys[0]&&P<E)?Math.round(((E-P)/E*100)/5)*5:0; } // ahorro contra el 1er escalon, hacia abajo a multiplo de 5
   else d=descFor(q,tr);
   const uA=P+ex;
   return {r,d,base:E+ex,uA,uU:uA/r,total:uA*q,ex};
