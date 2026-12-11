@@ -350,15 +350,15 @@ var TABS = {
     unit:'banner', title:'Banner',
     single:true,
     mats: [
-      { h:'Roll-up', p:'Estructura enrollable de aluminio con bolso e impresión full color. 80 × 200 cm.', acab:'Estructura, bolso e impresión incluidos.' }
+      { h:'Roll-up', p:'Estructura enrollable de aluminio con bolso e impresión full color. 85 × 200 cm.', acab:'Estructura, bolso e impresión incluidos.' }
     ],
     dur:'<b>Incluye:</b> estructura, bolso de transporte e impresión full color. El precio es por banner completo y se compra de a uno.',
     ideas:['Stands y ferias','Eventos y activaciones','Locales y vidrieras','Presentaciones y congresos'],
     groups:[
-      { id:'ban', label:'Banner con estructura', sub:'roll-up 80 × 200 cm', cols:[{k:'rollup',label:'Roll-up'}],
+      { id:'ban', label:'Banner con estructura', sub:'roll-up 85 × 200 cm', cols:[{k:'rollup',label:'Roll-up'}],
         qtys:BRBAN.map(function(b){ return b.q; }), disc:brDisc(BRBAN), pct:function(k,q){ return brDisc(BRBAN)(q); },
         unit:function(k,q){ var f=brDisc(BRBAN)(q)/100; return r5(BANNER_USD[k]*(1-f)*AJUSTE_LISTA*COT); },
-        title:function(k){ return 'Banner roll-up 80 × 200 cm'; } }
+        title:function(k){ return 'Banner roll-up 85 × 200 cm'; } }
     ]
   }
 };
