@@ -285,7 +285,7 @@ premio:{
 posavaso:{'9.5x9.5':{qtys:[12,36,60,84],desc:[[36,5],[60,10],[84,15]]}},
 hojaA3:{'A3':{qtys:[1,5,10],desc:[[10,10]]}},
 carteles:{'20x30':{qtys:[1,5],desc:[[5,5]]},'30x40':{qtys:[1,5],desc:[[5,5]]}},
-rollup:{'unico':{qtys:[1,5,10],desc:[[5,5],[10,10]]}}, tensor:{'unico':{qtys:[1,5,10],desc:[[5,5],[10,10]]}}, libreta:{'unico':{qtys:[20,50,100,200],desc:[[100,5],[200,10]]}}, lapicera:{'unico':{qtys:[120,240,600,1200],desc:[[600,5],[1200,10]]}}
+rollup:{'unico':{qtys:[1],desc:[]}}, tensor:{'unico':{qtys:[1,5,10],desc:[[5,5],[10,10]]}}, libreta:{'unico':{qtys:[20,50,100,200],desc:[[100,5],[200,10]]}}, lapicera:{'unico':{qtys:[120,240,600,1200],desc:[[600,5],[1200,10]]}}
 };
 function descFor(qty,tr){
 let d=0; for(const [q,p] of tr.desc){ if(qty>=q) d=p; }
@@ -335,11 +335,11 @@ cartel3:{label:'Cartel acrílico 3 mm',sub:'Acrílico de 3 mm · impresión dire
 const CARTEL_AREA = {'20x30':.06,'30x40':.12};
 // ---- PACKAGING PLANCHAS (Oct 2026): extra FIJO en pesos por plancha = cartón (hoja A3 a $1.800 / piezas por hoja) + $250 de bolsa y mano de obra. No lleva descuento por cantidad. La 10x7 no tiene packaging.
 const PACK_PL = {'10x15':{superior:0.2398},'15x21':{superior:0.2776}}; // USD por plancha (sigue el dólar de la lista; a $1.630 = 390/450 ARS; -10% el 19/11/2026)
-// ---- ROLL-UP BANNER (Nov 2026): reemplaza a Merch. Precio fijo en USD; incluye estructura, bolso e impresión; una sola medida 85 × 200 cm ----
+// ---- ROLL-UP BANNER (Nov 2026): reemplaza a Merch. Precio fijo en USD; incluye estructura, bolso e impresión; una sola medida 80 × 200 cm ----
 const MERCHP = {
-rollup:{label:'Roll-up',sub:'Estructura enrollable, bolso e impresión full color incluidos · 85 × 200 cm',usd:55.214},
-tensor:{label:'Doble tensor',sub:'Estructura doble tensor, bolso e impresión full color incluidos · 90 × 190 cm',usd:42.944}
+rollup:{label:'Roll-up',sub:'Estructura enrollable, bolso e impresión full color incluidos · 80 × 200 cm',usd:50.30675}
 };
+// Dic 2026: solo Roll-up, USD 50,30675 = $82.000 a dólar 1630; se compra de a 1. Doble tensor OCULTO (usd 42.944 = $70.000): para reactivarlo volver a agregarlo acá y en TRAMOS.
 // Merch (oct 2026) OCULTO desde nov 2026: libreta usd 4.1738 (mín. 20 u) y lapicera usd 0.4234 (mín. 120 u); sus tramos siguen en TRAMOS.
 
 // ===== TABS =====
@@ -397,7 +397,7 @@ const TABS = [
   return round5up(uc*rate)+(x==='orificios'?round5up(CARTEL_KIT_USD*aj*rate):0);
  },
  note:()=>'Orientación vertical u horizontal: mismo precio. Con orificios se suma el kit de separadores y embellecedores (USD 11,90 por cartel), sin descuento.'},
-{id:'merch',label:'Banner con estructura',short:'Banners',unitWord:'banner',
+{id:'merch',label:'Banner roll-up',short:'Banner',unitWord:'banner',hideQty:true,
  matLabel:'Producto',
  mats:()=>Object.keys(MERCHP).map(k=>({v:k,l:MERCHP[k].label,s:MERCHP[k].sub})),
  sizes:()=>[{v:'unico',l:'Único'}],
@@ -405,7 +405,7 @@ const TABS = [
  tramo:(m)=>TRAMOS[m].unico,
  area:()=>null,
  unit(m,s,rate,d){ return round5up(MERCHP[m].usd*(1-d/100)*AJUSTE_LISTA*rate); },
- note:()=>'Incluye estructura, bolso e impresión full color. Roll-up 85 × 200 cm · Doble tensor 90 × 190 cm. Descuento: 5% desde 5 u, 10% desde 10 u.'}
+ note:()=>'Incluye estructura, bolso e impresión full color. Roll-up 80 × 200 cm. Se vende de a 1 unidad, sin descuento por cantidad.'}
 ];
 
 // ===== ESTADO =====
@@ -442,7 +442,7 @@ function buildFields(){
    t.extra.opts.map(o=>`<button class="opt${st.x===o.v?' on':''}" data-v="${o.v}" type="button">${o.l}${o.s?`<span class="s">${o.s}</span>`:''}</button>`).join('')+`</div></div>`;
  }
  const tr=t.tramo(st.m,st.s);
- h+=`<div class="field wide"><span class="lbl">Cantidad</span><div class="opts" id="o-q">`+
+ if(!t.hideQty) h+=`<div class="field wide"><span class="lbl">Cantidad</span><div class="opts" id="o-q">`+
   tr.qtys.map(q=>{ const d=calc(t,st,q).d; return `<button class="opt q num${st.q===q?' on':''}" data-v="${q}" type="button"><b>${q.toLocaleString('es-AR')} u</b><i>${d>0?'−'+d+'%':(tr.entry&&q===tr.qtys[0]?'entrada':'precio base')}</i></button>`; }).join('')+
   `</div><div class="free"><input type="number" id="qfree" class="num" min="1" step="1" placeholder="Otra cantidad" inputmode="numeric"><span>Escribí una cantidad para calcular un valor intermedio</span></div></div>`;
  const nt=t.note(st.m,st.s);
@@ -458,6 +458,7 @@ function buildFields(){
   buildFields(); recalc();
  });
  if($('o-x')) $('o-x').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ st.x=b.dataset.v; buildFields(); recalc(); });
+ if(t.hideQty){ st.q=1; return; }
  $('o-q').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ st.q=parseInt(b.dataset.v,10); buildFields(); recalc(); });
  $('qfree').oninput=function(){
   const n=parseInt(this.value,10); if(isNaN(n)||n<1) return;
@@ -487,6 +488,8 @@ function calc(t,st,q){
 }
 function recalc(){
  const t=tab(), st=S[t.id], iva=ivaOn?1.21:1;
+ if(t.hideQty) st.q=1;
+ document.querySelectorAll('.eyebrow.sec,.curve').forEach(e=>{ e.style.display=t.hideQty?'none':''; });
  const c=calc(t,st,st.q), area=t.area(st.m,st.s);
  const matL=t.mats().find(o=>o.v===st.m).l;
  const szL=t.hideSize?'':(t.sizes(st.m).find(o=>o.v===st.s)||{}).l;
