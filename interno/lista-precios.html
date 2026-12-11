@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Mi Pegatina · Lista de Precios Octubre 2026</title>
+<title>Mi Pegatina · Lista de Precios Diciembre 2026</title>
 <link rel="manifest" href="/interno/manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,7 +30,7 @@ button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
 /* ---- header ---- */
 .top{background:#fff;border-bottom:1px solid var(--line)}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-.logo{height:30px;width:auto;display:block;filter:invert(1)}
+.logo{height:30px;width:auto;display:block;filter:brightness(0)}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:var(--ink);color:#fff;padding:7px 12px;border-radius:4px}
 .badge::before{content:'';width:6px;height:6px;background:#fff}
 .hero{padding:44px 0 30px}
@@ -145,6 +145,35 @@ h1{font-size:clamp(2.6rem,8.4vw,5.6rem);font-weight:800;letter-spacing:-.045em;l
 .curve{padding:14px 12px 6px}
 }
 @media(max-width:380px){.tabs{grid-template-columns:repeat(2,1fr)}.tab:last-child{grid-column:1/-1}.rate-in input{width:104px}}
+
+/* ===== v125 · estética nueva (glow por categoría, movimiento) ===== */
+body{--g:0,192,96}
+body:has(.tab.on[data-t=acrilicos]){--g:77,150,255}
+body:has(.tab.on[data-t=carteles]){--g:166,77,255}
+body:has(.tab.on[data-t=banners]),body:has(.tab.on[data-t=merch]){--g:255,176,32}
+@keyframes vtIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes vtPop{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.04)}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.tab{transition:all .2s ease}
+.tab:hover{border-color:rgb(var(--g));box-shadow:0 4px 16px rgba(var(--g),.28);transform:translateY(-1px)}
+.tab.on,.tab.on:hover{background:linear-gradient(180deg,#1b1b1b,#0a0a0a);border-color:rgb(var(--g));box-shadow:0 0 0 1px rgb(var(--g)),0 8px 26px rgba(var(--g),.45);transform:none}
+.tab.on::after{background:rgb(var(--g))}
+.opt{transition:all .18s ease}
+.opt:hover{border-color:rgb(var(--g));box-shadow:0 4px 14px rgba(var(--g),.25)}
+.opt.on,.opt.on:hover{background:linear-gradient(180deg,#1b1b1b,#0a0a0a);border-color:rgb(var(--g));box-shadow:0 0 0 1px rgb(var(--g)),0 6px 20px rgba(var(--g),.4)}
+.opt.on::after{background:rgb(var(--g))}
+.free input:focus,.rate-in input:focus{border-color:rgb(var(--g));box-shadow:0 0 0 3px rgba(var(--g),.2)}
+.note{border-left:3px solid rgb(var(--g))}
+.res{border-color:rgb(var(--g));box-shadow:0 0 0 1px rgba(var(--g),.2),0 16px 48px rgba(var(--g),.22)}
+.rc.hero-c{background:linear-gradient(135deg,#0a0a0a,#1d1d1d);box-shadow:inset 0 0 0 1px rgba(var(--g),.55),inset 0 0 30px rgba(var(--g),.18)}
+.sw.on{background:#0a0a0a;box-shadow:0 0 0 2px rgba(var(--g),.5)}
+.res-big.vt-pop,.rc .v.vt-pop{display:inline-block;animation:vtPop .5s cubic-bezier(.2,.8,.2,1)}
+.c-step{stroke:rgb(var(--g));stroke-width:2.5}
+.c-dot{stroke:rgb(var(--g))}
+.c-dot.on{fill:rgb(var(--g));stroke:#0a0a0a}
+.curve,.field{transition:box-shadow .2s ease}
+.curve:hover{box-shadow:0 10px 30px rgba(var(--g),.15)}
 </style>
 <script type="text/javascript">
 (function(c,l,a,r,i,t,y){
@@ -163,7 +192,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 
 <div class="wrap">
 <section class="hero">
-<div class="eyebrow">Octubre 2026</div>
+<div class="eyebrow">Diciembre 2026</div>
 <h1>Lista de<br>precios.</h1>
 <p>Precios del cotizador de la web, sin IVA. Elegí producto, medida y cantidad.</p>
 </section>
@@ -360,14 +389,14 @@ const TABS = [
  matLabel:'Producto',
  mats:()=>Object.keys(CARTEL).map(k=>({v:k,l:CARTEL[k].label,s:CARTEL[k].sub})),
  sizes:()=>Object.keys(CARTEL_AREA).map(s=>({v:s,l:s.replace('x',' × ')+' cm'})),
- extra:{label:'Sujeción',def:'bifaz',opts:[{v:'bifaz',l:'Cinta Bifaz',sh:'Bifaz',s:'Sin cargo'},{v:'orificios',l:'Orificios con separadores y embellecedores',sh:'Con orificios',s:'Kit USD 11 por cartel · el descuento no aplica al kit'}]},
+ extra:{label:'Sujeción',def:'bifaz',opts:[{v:'bifaz',l:'Cinta Bifaz',sh:'Bifaz',s:'Sin cargo'},{v:'orificios',l:'Orificios con separadores y embellecedores',sh:'Con orificios',s:'Kit USD 11,90 por cartel · el descuento no aplica al kit'}]},
  tramo:(m,s)=>TRAMOS.carteles[s],
  area:()=>null,
  unit(m,s,rate,d,x){
   const aj=AJUSTE_LISTA, uc=CARTEL_USD_M2_3MM*CARTEL[m].mult*(1-d/100)*CARTEL_AREA[s]*aj;
   return round5up(uc*rate)+(x==='orificios'?round5up(CARTEL_KIT_USD*aj*rate):0);
  },
- note:()=>'Orientación vertical u horizontal: mismo precio. Con orificios se suma el kit de separadores y embellecedores (USD 11 por cartel), sin descuento.'},
+ note:()=>'Orientación vertical u horizontal: mismo precio. Con orificios se suma el kit de separadores y embellecedores (USD 11,90 por cartel), sin descuento.'},
 {id:'merch',label:'Banner con estructura',short:'Banners',unitWord:'banner',
  matLabel:'Producto',
  mats:()=>Object.keys(MERCHP).map(k=>({v:k,l:MERCHP[k].label,s:MERCHP[k].sub})),
@@ -529,5 +558,6 @@ $('iva').addEventListener('click',function(){ ivaOn=!ivaOn; this.classList.toggl
 let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(recalc,120); });
 buildTabs(); buildFields(); recalc();
 </script>
+<script id="vt-pop-js">(function(){var el=document.getElementById("r-total");if(!el||!window.MutationObserver)return;var last=el.textContent;new MutationObserver(function(){var t=el.textContent;if(t===last)return;last=t;el.classList.remove("vt-pop");void el.offsetWidth;el.classList.add("vt-pop")}).observe(el,{childList:true,characterData:true,subtree:true})})();</script>
 </body>
 </html>
