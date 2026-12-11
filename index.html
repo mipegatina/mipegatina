@@ -854,6 +854,72 @@ nav a.nav-cot:hover{background:#0a0a0a!important;color:#fff!important;transform:
 @media(max-width:900px){#cotizador .res-discount-banner{animation:vtShine 7s ease-in-out infinite}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="vt-v120-dic26">
+/* v120: acrilicos en 3 columnas + botones "otra medida / otra cantidad" mas visibles + packaging oculto */
+#cot-packaging{display:none!important}
+@media(min-width:901px){#cotizador:has(#cat-acrilicos.selected) #prod-cards{grid-template-columns:repeat(3,1fr)!important}}
+@media(min-width:601px) and (max-width:900px){#cotizador:has(#cat-acrilicos.selected) #prod-cards{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:600px){#cotizador:has(#cat-acrilicos.selected) #prod-cards{grid-template-columns:1fr!important}}
+#cotizador:has(#cat-acrilicos.selected) #prod-cards .opt-card{min-height:0;height:100%}
+#cotizador #size-custom-btn,#cotizador #qty-grid .qty-custom-btn{background:#fff!important;background-image:none!important;border:1.5px solid rgba(10,10,10,.6)!important;border-style:solid!important;border-radius:6px!important;color:#0a0a0a!important;font-size:.92rem!important;font-weight:700!important;letter-spacing:.01em;padding:14px 18px!important;min-height:52px;gap:10px!important;display:flex!important;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(10,10,10,.08),0 6px 16px rgba(10,10,10,.10)!important;cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,background .2s,color .2s!important}
+#cotizador #size-custom-btn>span,#cotizador #qty-grid .qty-custom-btn>span{display:inline-flex!important;align-items:center;justify-content:center;width:24px;height:24px;border-radius:5px;background:#0a0a0a;color:#fff!important;font-size:1.1rem!important;font-weight:700;line-height:1;transition:background .2s,color .2s,transform .2s}
+@media(hover:hover){#cotizador #size-custom-btn:hover,#cotizador #qty-grid .qty-custom-btn:hover{background:#0a0a0a!important;color:#fff!important;border-color:#0a0a0a!important;transform:translateY(-2px);box-shadow:0 2px 4px rgba(10,10,10,.2),0 14px 28px rgba(var(--g),.40)!important}
+#cotizador #size-custom-btn:hover>span,#cotizador #qty-grid .qty-custom-btn:hover>span{background:#fff;color:#0a0a0a!important;transform:rotate(90deg)}}
+#cotizador #size-custom-btn:active,#cotizador #qty-grid .qty-custom-btn:active{transform:translateY(1px) scale(.99)}
+#cotizador #qty-grid .qty-custom-row{padding:12px;border-radius:6px;background:#fff;border:1.5px solid rgb(var(--g));box-shadow:0 0 0 3px rgba(var(--g),.25),0 0 22px rgba(var(--g),.35)}
+#cotizador #qty-grid .qty-custom-row input{border:1.5px solid rgba(10,10,10,.35);border-radius:4px;font-size:1rem;font-weight:600}
+#cotizador #qty-grid .qty-custom-row input:focus{outline:none;border-color:rgb(var(--g));box-shadow:0 0 0 3px rgba(var(--g),.3)}
+#cotizador #qty-grid .qty-custom-row button{background-image:linear-gradient(180deg,#26262a,#0a0a0a);box-shadow:0 8px 18px rgba(var(--g),.35);border-radius:4px}
+@media(max-width:600px){#cotizador #size-custom-btn,#cotizador #qty-grid .qty-custom-btn{width:100%;min-height:56px}}
+</style>
+<style id="vt-grid-v121">
+/* v121: botones de medida y cantidad: columnas parejas, ultima fila centrada, segun el ancho real del bloque */
+#cotizador .step-block,#cotizador .cot-block{container-type:inline-size}
+#cotizador #size-pills,#cotizador #qty-grid{--c:3;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important}
+#cotizador #size-pills>.opt-pill,#cotizador #qty-grid>.opt-pill:not(.qty-custom-btn){flex:0 0 calc((100% - (var(--c) - 1) * 10px) / var(--c))!important;max-width:none!important;min-width:0!important;box-sizing:border-box}
+#cotizador #size-pills:not(:has(>.opt-pill:not(.qty-custom-btn):nth-child(3))){--c:2}
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(4)){--c:4}
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(7)){--c:4}
+#cotizador #qty-grid:not(:has(>.opt-pill:not(.qty-custom-btn):nth-child(3))){--c:2}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(4)){--c:4}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(7)){--c:4}
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(5)){--c:3}
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(6)){--c:3}
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(7)){--c:4}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(5)){--c:3}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(6)){--c:3}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(7)){--c:4}
+@container (min-width:900px){
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(7)){--c:4}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(7)){--c:4}
+}
+@container (max-width:560px){
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(4)){--c:2}
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(5)){--c:2}
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(6)){--c:3}
+#cotizador #size-pills:has(>.opt-pill:not(.qty-custom-btn):nth-child(7)){--c:2}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(4)){--c:2}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(5)){--c:2}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(6)){--c:3}
+#cotizador #qty-grid:has(>.opt-pill:not(.qty-custom-btn):nth-child(7)){--c:2}
+#cotizador #size-pills:has(.pl-big){--c:1}
+#cotizador #size-pills .opt-pill.pl-big{min-height:170px}
+}
+
+.btn-primary,.btn-teal,.pv-cta{color:#fff!important}
+.btn-teal *,.pv-cta *{color:inherit}
+.btn-primary:focus,.btn-teal:focus{color:#fff!important}
+@media(hover:hover){
+.btn-primary:hover,.btn-teal:hover,.pv-cta:hover{background-image:none!important;background-color:#fff!important;color:#0a0a0a!important;box-shadow:0 0 0 1.5px #0a0a0a,0 14px 30px rgba(10,10,10,.28)!important;animation:none!important}
+#cotizador .btn-primary:hover,#preview-modal .pv-cta:hover,#pedido-modal .btn-primary:hover{background-image:none!important;background-color:#fff!important;color:#0a0a0a!important;animation:none!important;box-shadow:0 0 0 1.5px #0a0a0a,0 14px 34px rgba(var(--g),.55)!important}
+#b2b :is(.btn-teal,.btn-primary):hover{background-image:none!important;background-color:#0a0a0a!important;color:#fff!important;box-shadow:0 0 0 1.5px #fff,0 14px 30px rgba(255,255,255,.2)!important}
+}
+@media(max-width:900px){
+#cotizador .step-block{background:#fff!important;border:1px solid rgba(10,10,10,.12)!important;border-radius:6px!important;padding:18px 14px!important;margin-bottom:14px!important;box-shadow:0 1px 2px rgba(10,10,10,.05),0 6px 16px rgba(10,10,10,.05)!important}
+#cotizador .step-block.locked{box-shadow:none!important}
+#cotizador #sub-options-panel{background:#fff!important;border:1px solid rgba(10,10,10,.12)!important;border-radius:6px!important;padding:16px 14px!important;margin-bottom:14px!important}
+}
+</style>
 </head><body><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><nav><a href="#" class="nav-logo"><img src="img/img-01.png" alt="Mi Pegatina®" class="nav-logo-img"></a><div class="nav-mega-trigger" id="mega-trigger"><button class="nav-mega-btn" onclick="toggleMega()"><span class="btn-dot"></span>
 ¿Qué producto querés realizar?
 <span class="arrow">▾</span></button></div><ul class="nav-links"><li><a href="#cotizador" class="nav-cta nav-cot">Cotizador</a></li><li><a href="#proceso">Cómo funciona</a></li><li><a href="#materiales">Materiales</a></li><li><a href="#faq">FAQ</a></li><li><a href="#eventos-cta" class="nav-cta nav-eventos">Eventos</a></li><li><a href="#corporativo-cta" class="nav-cta nav-corp">Corporativos</a></li><li><a href="#b2b" class="nav-cta nav-b2b">B2B</a></li><li><a class='nav-cta nav-tracker' href='https://mipegatina.club/tracker-pedidos'>Estado de Pedido</a></li></ul><button class="nav-hamburger" id="nav-hamburger-btn" onclick="toggleMenu()"><svg width="18" height="12" viewBox="0 0 18 12" fill="none"><line x1="0" y1="1" x2="18" y2="1" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round"></line><line x1="0" y1="6" x2="18" y2="6" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round"></line><line x1="0" y1="11" x2="18" y2="11" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round"></line></svg></button></nav><div class="mega-menu" id="mega-menu"><div class="mega-inner"><div><div class="mega-col-title">Stickers sueltos</div><a href="#cotizador" class="mega-item" onclick="closeMega()"><div class="mega-item-text"><h4>Vinilo Blanco Premium</h4><p>Alta cobertura. Colores vibrantes y textos nítidos.</p></div></a><a href="#cotizador" class="mega-item" onclick="closeMega()"><div class="mega-item-text"><h4>Vinilo Transparente</h4><p>Sin fondo. Ideal para vidrios y superficies especiales.</p></div></a><a href="#cotizador" class="mega-item" onclick="closeMega()"><div class="mega-item-text"><h4>Vinilo Especial</h4><p>Holográfico, glitter y suncatcher adhesivo.</p></div></a></div><div><div class="mega-col-title">Plancha de stickers</div><a href="#contacto" class="mega-item" onclick="closeMega()"><div class="mega-item-text"><h4>Plancha de stickers</h4><p>Múltiples diseños en una misma plancha.</p></div></a><div class="mega-item" style="opacity:.35;cursor:default;pointer-events:none;"><div class="mega-item-text"><h4>Más opciones</h4><p>Próximamente disponibles.</p></div></div></div><div style="border-left:1px solid var(--border);padding-left:32px;margin-left:8px;"><div class="mega-col-title" style="color:rgba(10,10,10,.7);">¿Cómo empezar?</div><a href="#cotizador" class="mega-item" onclick="closeMega()"><div class="mega-item-text"><h4>Cotizar online →</h4><p>Precio instantáneo sin formularios ni esperas.</p></div></a><a href="#b2b" class="mega-item" onclick="closeMega()"><div class="mega-item-text"><h4>Cuenta B2B</h4><p>Precios mayoristas y atención dedicada.</p></div></a><a href="#contacto" class="mega-item" onclick="closeMega()"><div class="mega-item-text"><h4>Contacto</h4><p>mail@mipegatina.club</p></div></a></div></div></div><div class="mobile-menu" id="mobile-menu"><a href="#cotizador" onclick="toggleMenu()" class="mm-cot">Cotizador</a><a href="#proceso" onclick="toggleMenu()">Cómo funciona</a><a href="#materiales" onclick="toggleMenu()">Materiales</a><a href="#faq" onclick="toggleMenu()">FAQ</a><a href="#nosotros" onclick="toggleMenu()">Nosotros</a><a href="#contacto" onclick="toggleMenu()">Contacto</a><a href="#eventos-cta" onclick="toggleMenu()">Eventos</a><a href="#corporativo-cta" onclick="toggleMenu()">Corporativos</a><a href="#b2b" onclick="toggleMenu()">B2B</a><a href='https://mipegatina.club/tracker-pedidos' onclick='toggleMenu()'>Estado de Pedido</a></div><section id="hero"><div class="wrap"><div class="hero-grid"><div class="hero-logo-col"><img src="img/img-01.png" alt="Mi Pegatina® — Stickers y Acrílicos Personalizados en Argentina" class="hero-logo-mark" id="hero-logo-mark"></div><div class="hero-text-col"><h1 class="hero-h reveal visible"><span class="line1">Stickers y<br>Acrílicos</span><span class="line2">Personalizados en Argentina®</span></h1><p class="hero-sub reveal visible">Cotizá online en segundos. Sin formularios, sin vueltas. Enviamos a todo el país.</p><div class="hero-actions reveal visible"><a href="#cotizador" class="btn-primary btn-primary-hero">Cotizar ahora</a><button onclick="openPreviewModal()" class="btn-hero-preview btn-preview-tech"><span class="bpt-dot"></span> Ver preview de mi sticker</button></div><div class="client-logos"><div class="client-logos-label">Empresas que confían en nosotros</div><div class="cl-track-wrap"><div class="cl-track"><div class="cl-logo" data-logo="Modo"><img src="img/img-03.png" alt="Modo"></div><div class="cl-logo" data-logo="Kongo"><img src="img/img-04.png" alt="Kongo"></div><div class="cl-logo" data-logo="Galicia"><img src="img/img-05.png" alt="Galicia"></div><div class="cl-logo" data-logo="Arcor"><img src="img/img-06.png" alt="Arcor"></div><div class="cl-logo" data-logo="Red Bull"><img src="img/img-07.png" alt="Red Bull"></div><div class="cl-logo" data-logo="Samsung"><img src="img/img-08.png" alt="Samsung"></div><div class="cl-logo" data-logo="Coca-Cola"><img src="img/img-09.png" alt="Coca-Cola"></div><div class="cl-logo" data-logo="Mercado Libre"><img src="img/img-10.png" alt="Mercado Libre"></div><div class="cl-logo" data-logo="YPF"><img src="img/img-11.png" alt="YPF"></div><div class="cl-logo" data-logo="Modo"><img src="img/img-03.png" alt="Modo"></div><div class="cl-logo" data-logo="Kongo"><img src="img/img-04.png" alt="Kongo"></div><div class="cl-logo" data-logo="Galicia"><img src="img/img-05.png" alt="Galicia"></div><div class="cl-logo" data-logo="Arcor"><img src="img/img-06.png" alt="Arcor"></div><div class="cl-logo" data-logo="Red Bull"><img src="img/img-07.png" alt="Red Bull"></div><div class="cl-logo" data-logo="Samsung"><img src="img/img-08.png" alt="Samsung"></div><div class="cl-logo" data-logo="Coca-Cola"><img src="img/img-09.png" alt="Coca-Cola"></div><div class="cl-logo" data-logo="Mercado Libre"><img src="img/img-10.png" alt="Mercado Libre"></div><div class="cl-logo" data-logo="YPF"><img src="img/img-11.png" alt="YPF"></div></div></div></div></div></div></section><style id="ty-css">
@@ -5319,7 +5385,7 @@ function setCartelSuj(v){ cot.cartelSuj=v; renderCartelOpts(); if(cot.qty) showP
 </style>
 <script id="pack-js">
 (function(){
-var PACK_DISPONIBLE=true; // Nov 2026: precios definidos (extra fijo por plancha en USD, sigue el dólar COTIZACION). Poner false para volver a 'próximamente'.
+var PACK_DISPONIBLE=false; // Nov 2026: precios definidos (extra fijo por plancha en USD, sigue el dólar COTIZACION). Poner false para volver a 'próximamente'.
 var OPTS=[
  {id:'',t:'Sin packaging',s:'La plancha va suelta, protegida para el envío.',p:'Sin costo',art:'none'},
  {id:'superior',t:'Bolsa + cartón superior',s:'Plancha en bolsa transparente, con cartón en la parte de arriba para colgar o exhibir.',p:'',art:'superior',k:'superior'}
@@ -5362,7 +5428,7 @@ function isPlancha(){ return typeof cot!=='undefined' && cot.cat==='stickers' &&
 function render(){ var box=document.getElementById('cot-packaging'); if(box) box.innerHTML=html(); }
 function ensure(){ var st=document.getElementById('step4-block'); if(!st) return null; var box=document.getElementById('cot-packaging'); if(!box){ box=document.createElement('div'); box.id='cot-packaging'; box.className='cot-block step-block'; box.style.display='none'; st.parentNode.insertBefore(box,st.nextSibling); render(); } return box; }
 var _lastSz='';
-function tick(){ var box=ensure(); if(!box) return; var ok=isPlancha() && !!window.PACK_ARS[cot.size||'']; var show=ok;
+function tick(){ var box=ensure(); if(!box) return; var ok=false; var show=false; /* Dic 2026: packaging de planchas oculto por decision de Jean (reactivar: volver a isPlancha()&&PACK_ARS) */
   if(!ok){ window._packSeen=false; }
   if(!ok && window._cotPack){ window._cotPack=''; cot.packaging=''; render(); try{ if(cot.materialKey&&cot.size&&cot.qty) showBigPrice(); }catch(e){} }
   if(ok && _lastSz!==cot.size){ _lastSz=cot.size; render(); }
