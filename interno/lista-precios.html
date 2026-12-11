@@ -204,7 +204,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 const BNA_VENDEDOR = 1560;           // BNA vendedor al 30/10/2026
 const MARGEN_DOLAR = 0.045;          // +4,5% sobre BNA
 const COTIZACION_DEFAULT = Math.round(BNA_VENDEDOR*(1+MARGEN_DOLAR)/5)*5; // 1630
-const PACK_DISPONIBLE = true;       // Nov 2026: packaging de planchas habilitado. Poner false para ocultarlo.
+const PACK_DISPONIBLE = false;       // Nov 2026: packaging de planchas habilitado. Poner false para ocultarlo.
 // Desde el 30/11/2026 los USD de la lista YA INCLUYEN todos los aumentos anteriores: son el precio base (se lee y se edita el valor tal cual).
 // Próximo aumento por inflación en pesos: poner acá el factor (1.02 = +2%) y se aplica a TODOS los valores. Cuando se quiera, se multiplican los valores y se vuelve a 1.
 const AJUSTE_LISTA = 1;
