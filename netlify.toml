@@ -16,3 +16,16 @@
   to = "/"
   status = 302
   force = true
+
+# Landing B2B nueva en /b2b: la pagina vieja b2b-mayoristas se retiro (dic 2026)
+[[redirects]]
+  from = "/b2b-mayoristas"
+  to = "/b2b"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/b2b-mayoristas.html"
+  to = "/b2b"
+  status = 301
+  force = true
