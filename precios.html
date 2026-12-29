@@ -210,9 +210,8 @@ tbody tr:hover{background:rgba(var(--g),.07)}
    Cuando cambie el dólar o haya un ajuste, actualizar ACÁ LAS MISMAS constantes que en la lista interna.
    (El dólar y los valores por m² NO se muestran en la página.)
    ============================================================================ */
-var BNA_VENDEDOR = 1560;     // BNA vendedor al 30/10/2026
-var MARGEN_DOLAR = 0.045;    // +4,5%
-var COT = Math.round(BNA_VENDEDOR * (1 + MARGEN_DOLAR) / 5) * 5;
+// Dólar Mi Pegatina: valor fijado a mano, se usa tal cual (sin BNA ni porcentaje).
+var COT = 1660;
 // Desde el 30/11/2026 los USD YA INCLUYEN todos los aumentos anteriores: son el precio base.
 // Próximo aumento por inflación en pesos: poner acá el factor (1.02 = +2%) y se aplica a TODOS los valores.
 var AJUSTE_LISTA = 1;
