@@ -271,7 +271,11 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px}
   .cta-row .btn{width:100%}
 }
 </style>
-</head>
+<style id="vac-css">
+.vac-strip[hidden],.vac-note[hidden]{display:none!important}
+.vac-strip{position:relative;background:linear-gradient(180deg,#ff5a52 0%,#d92a22 100%);color:#fff;font-size:.92rem;font-weight:700;line-height:1.45;text-align:center;padding:12px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(217,42,34,.35);text-shadow:0 1px 1px rgba(110,10,10,.35)}
+.vac-note{box-sizing:border-box;position:relative;background:linear-gradient(180deg,#ff5a52 0%,#d92a22 100%);color:#fff;border-radius:8px;padding:12px 16px;margin:0 0 16px;font-size:.88rem;font-weight:700;line-height:1.5;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px rgba(217,42,34,.3);text-shadow:0 1px 1px rgba(110,10,10,.35)}
+</style></head>
 <body>
 
 <header class="nav">
@@ -285,6 +289,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px}
     </ul>
   </div>
 </header>
+<div class="vac-strip" data-vac="bar" hidden></div>
 
 <main>
 <!-- HERO -->
@@ -453,7 +458,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px}
       <div class="form-card rv">
         <div id="b2b-form-wrap">
           <h3>Pedí tu propuesta</h3>
-          <p>Los campos con * son obligatorios.</p>
+          <div class="vac-note" data-vac="note" hidden></div><p>Los campos con * son obligatorios.</p>
           <form id="b2b-form" novalidate>
             <div class="f-row">
               <div class="f"><label for="f-nombre">Nombre y apellido *</label><input id="f-nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre"></div>
@@ -571,5 +576,9 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px}
   });
 })();
 </script>
-</body>
+<script>(function(){var T=Date.UTC(2027,0,11,3),E=Date.UTC(2027,1,1,3),n=Date.now();if(n>=E)return;var d=n>=T;
+var bar=d?"Estamos de vacaciones hasta el 31/1. Podés cotizar y dejar tu pedido o consulta: los respondemos a la vuelta, en febrero 2027. ¡Gracias por este gran año!":"Vacaciones del 11/1 al 31/1. Los pedidos y mails que lleguen desde el 11/1 los respondemos a la vuelta, en febrero 2027. ¡Gracias por este gran año!";
+var note=d?"Estamos de vacaciones hasta el 31/1. Podés dejar tu pedido igual: lo respondemos a la vuelta, en febrero 2027.":"Vacaciones del 11/1 al 31/1. Los pedidos que lleguen desde el 11/1 los respondemos a la vuelta, en febrero 2027.";
+document.querySelectorAll("[data-vac]").forEach(function(e){e.textContent=e.getAttribute("data-vac")==="bar"?bar:note;e.hidden=false});
+document.documentElement.classList.add("vac-on")})();</script></body>
 </html>
