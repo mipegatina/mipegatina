@@ -1374,11 +1374,9 @@ else { pvShowToast && pvShowToast('No pudimos enviar. Probá de nuevo o escribin
 .finally(()=>{ if(btn){ btn.disabled=false; btn.textContent='Enviar consulta'; } });
 }
 // ===== DÓLAR =====
-// Cotización Mi Pegatina = BNA vendedor + MARGEN_DOLAR, redondeado a $5.
-// Solo se actualiza cuando se mueve el dólar: cambiar BNA_VENDEDOR con el valor del día.
-const BNA_VENDEDOR = 1560;   // BNA vendedor al 30/10/2026
-const MARGEN_DOLAR = 0.045;  // +4,5% sobre BNA
-const COTIZACION = Math.round(BNA_VENDEDOR * (1 + MARGEN_DOLAR) / 5) * 5; // = 1630
+// Dólar Mi Pegatina: valor fijado a mano, se usa tal cual (sin BNA ni porcentaje).
+// Para moverlo: cambiar solo este número.
+const COTIZACION = 1660;
 // ===== AJUSTE DE LISTA (USD) =====
 // Desde el 30/11/2026 los valores en USD de la lista YA INCLUYEN todos los aumentos anteriores
 // (+3% de lista, +5% de acrílicos, +20% de la base del acrílico, +40% de 3 cm, +8% de posavaso y Premio | QR).
