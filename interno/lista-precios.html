@@ -200,9 +200,9 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <div class="rate">
 <div class="rate-l">
 <div class="lbl">Tipo de cambio</div>
-<div class="rate-s">BNA vendedor $1.560 (30/10/2026) + 4,5% · Editá el dólar y todo se recalcula</div>
+<div class="rate-s">Dólar Mi Pegatina · Editá el dólar y todo se recalcula</div>
 </div>
-<div class="rate-in"><span>ARS $</span><input type="number" id="rate" class="num" value="1630" min="0" step="5" inputmode="numeric" aria-label="Cotización del dólar"><span>/ USD</span></div>
+<div class="rate-in"><span>ARS $</span><input type="number" id="rate" class="num" value="1660" min="0" step="5" inputmode="numeric" aria-label="Cotización del dólar"><span>/ USD</span></div>
 </div>
 
 <nav class="tabs" id="tabs" aria-label="Productos"></nav>
@@ -230,9 +230,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 
 <script>
 // ===== CONFIGURACIÓN (misma que el cotizador de la web) =====
-const BNA_VENDEDOR = 1560;           // BNA vendedor al 30/10/2026
-const MARGEN_DOLAR = 0.045;          // +4,5% sobre BNA
-const COTIZACION_DEFAULT = Math.round(BNA_VENDEDOR*(1+MARGEN_DOLAR)/5)*5; // 1630
+const COTIZACION_DEFAULT = 1660;     // Dólar Mi Pegatina: fijado a mano, sin BNA ni porcentaje
 const PACK_DISPONIBLE = false;       // Nov 2026: packaging de planchas habilitado. Poner false para ocultarlo.
 // Desde el 30/11/2026 los USD de la lista YA INCLUYEN todos los aumentos anteriores: son el precio base (se lee y se edita el valor tal cual).
 // Próximo aumento por inflación en pesos: poner acá el factor (1.02 = +2%) y se aplica a TODOS los valores. Cuando se quiera, se multiplican los valores y se vuelve a 1.
